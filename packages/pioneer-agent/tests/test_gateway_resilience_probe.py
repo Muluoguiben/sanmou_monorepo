@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 import httpx
 from pioneer_agent.adapters.policy_http import SGLangChatBackend, assistant_message
 from sanmou_common.policy_contracts import PolicyRequest, SealedJson, canonical_json
@@ -18,9 +19,10 @@ probe=importlib.util.module_from_spec(spec);spec.loader.exec_module(probe)
 
 class BlockingNative(httpx.AsyncBaseTransport):
     def __init__(self):
-        self.running=False;self.release=asyncio.Event();self.calls=0
+        self.running=False;self.release=asyncio.Event();self.calls=0;self.received=[]
     async def handle_async_request(self, req):
         self.calls+=1;self.running=True
+        self.received.append((req.content, req.headers.get('content-length')))
         try:
             trace=req.extensions.get('trace')
             if trace: await trace('http11.send_request_body.complete',{})
@@ -48,6 +50,18 @@ class ResilienceProbeTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(out['engine_abort_verified'])
         self.assertEqual(len([e for e in rec.events if e['kind']=='native_http_body_sent']),1)
         self.assertEqual(len([e for e in rec.events if e['kind']=='native_running_observed']),1)
+        prepared=[e for e in rec.events if e['kind']=='native_rid_prepared']
+        self.assertEqual(len(prepared),1)
+        wire, length=fake.received[0]
+        payload=json.loads(wire)
+        self.assertRegex(payload['rid'],r'^[0-9a-f]{32}$')
+        self.assertEqual(payload['rid'],prepared[0]['rid'])
+        self.assertEqual(prepared[0]['native_wire_sha256'],hashlib.sha256(wire).hexdigest())
+        expected=request().model_copy(update={'invocation_id':f'probe-{mode}-a'})
+        self.assertEqual(prepared[0]['policy_request_sha256'],expected.sha256)
+        self.assertEqual(prepared[0]['manifest_sha256'],expected.manifest.sha256)
+        self.assertEqual(int(length),len(wire))
+        self.assertFalse(any('native-key' in json.dumps(e) or 'gateway-key' in json.dumps(e) for e in rec.events))
         return out
     async def test_concurrency_only_dispatches_one(self):
         out=await self.case('concurrency');self.assertEqual(out['status'],503)
@@ -57,6 +71,152 @@ class ResilienceProbeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(out['gateway_counts']['timeout'],1)
     async def test_disconnect_cancels_backend_after_native_running(self):
         out=await self.case('disconnect');self.assertEqual(out['gateway_counts']['cancelled'],1)
+
+    async def test_concurrent_calls_have_distinct_rids_and_exact_request_bindings(self):
+        fake=BlockingNative();rec=probe.Recorder();first=request(1);second=request(2)
+        async with httpx.AsyncClient(transport=probe.TraceTransport(rec,fake)) as client:
+            native=SGLangChatBackend(base_url='http://127.0.0.1:1',manifest=manifest(),
+                api_key='native-key',client=client,timeout_seconds=20)
+            backend=probe.TrackedBackend(native,rec)
+            tasks=[asyncio.create_task(backend.generate(r)) for r in (first,second)]
+            async with asyncio.timeout(3):
+                while fake.calls<2: await asyncio.sleep(.001)
+            fake.release.set()
+            results=await asyncio.gather(*tasks)
+        self.assertEqual(len(results),2)
+        events=[e for e in rec.events if e['kind']=='native_rid_prepared']
+        self.assertEqual({e['invocation'] for e in events},{first.invocation_id,second.invocation_id})
+        self.assertEqual(len({e['rid'] for e in events}),2)
+        expected={r.sha256:native.request_payload(r) for r in (first,second)}
+        for event in events:
+            self.assertEqual(event['manifest_sha256'],manifest().sha256)
+            payload=next(raw for raw,_ in fake.received if json.loads(raw)['rid']==event['rid'])
+            body=json.loads(payload);body.pop('rid')
+            original=expected[event['policy_request_sha256']]
+            self.assertEqual(canonical_json(body),original)
+            self.assertEqual(event['native_original_sha256'],hashlib.sha256(original).hexdigest())
+            self.assertEqual(event['native_wire_sha256'],hashlib.sha256(payload).hexdigest())
+        self.assertEqual(len([e for e in rec.events if e['kind']=='native_response_headers' and e['http_status']==200]),2)
+        text=json.dumps(rec.events,ensure_ascii=False)
+        self.assertNotIn('native-key',text)
+        self.assertNotIn('查建筑规则',text)
+
+    async def test_duplicate_invocation_and_rid_collision_do_not_dispatch(self):
+        fake=BlockingNative();fake.release.set();rec=probe.Recorder()
+        async with httpx.AsyncClient(transport=probe.TraceTransport(rec,fake)) as client:
+            native=SGLangChatBackend(base_url='http://127.0.0.1:1',manifest=manifest(),client=client)
+            backend=probe.TrackedBackend(native,rec)
+            with patch.object(probe.secrets,'token_hex',return_value='a'*32):
+                await backend.generate(request(1))
+                with self.assertRaisesRegex(RuntimeError,'duplicate_probe_invocation'):
+                    await backend.generate(request(1))
+                with self.assertRaisesRegex(RuntimeError,'invalid_or_reused_native_rid'):
+                    await backend.generate(request(2))
+        self.assertEqual(fake.calls,1)
+
+    async def test_malformed_or_unbound_native_request_never_dispatched(self):
+        fake=BlockingNative();rec=probe.Recorder();transport=probe.TraceTransport(rec,fake)
+        req=httpx.Request('POST','http://127.0.0.1:1/v1/chat/completions',content=b'{}')
+        with self.assertRaisesRegex(RuntimeError,'unbound_native_dispatch'):
+            await transport.handle_async_request(req)
+        rec.bind('id','1'*64,'2'*64,hashlib.sha256(b'{"model":"x"}').hexdigest())
+        token=probe._CURRENT.set('id')
+        try:
+            with self.assertRaisesRegex(RuntimeError,'native_payload_mismatch'):
+                await transport.handle_async_request(req)
+        finally:
+            probe._CURRENT.reset(token)
+        self.assertEqual(fake.calls,0)
+
+    async def test_hidden_retry_is_blocked_and_exception_details_not_recorded(self):
+        class Broken(httpx.AsyncBaseTransport):
+            calls=0
+            async def handle_async_request(self,req):
+                self.calls+=1
+                raise httpx.ConnectError('native-key private-prompt')
+        class RetryingBackend(SGLangChatBackend):
+            async def generate(self,req):
+                try:return await super().generate(req)
+                except Exception:return await super().generate(req)
+        fake=Broken();rec=probe.Recorder()
+        async with httpx.AsyncClient(transport=probe.TraceTransport(rec,fake)) as client:
+            backend=probe.TrackedBackend(RetryingBackend(base_url='http://127.0.0.1:1',
+                manifest=manifest(),api_key='native-key',client=client),rec)
+            with self.assertRaisesRegex(RuntimeError,'repeated_native_dispatch'):
+                await backend.generate(request())
+        self.assertEqual(fake.calls,1)
+        recorded=json.dumps(rec.events)
+        self.assertNotIn('native-key',recorded)
+        self.assertNotIn('private-prompt',recorded)
+        self.assertEqual(len([x for x in rec.events if x['kind']=='native_http_error']),1)
+
+    async def test_rid_and_length_reach_a_real_loopback_http_server(self):
+        received=[];server_closed=asyncio.Event()
+        async def handle(reader,writer):
+            try:
+                header=await reader.readuntil(b'\r\n\r\n')
+                lines=header.decode('ascii').split('\r\n')
+                fields=dict(line.split(':',1) for line in lines[1:] if ':' in line)
+                length=int(next(value for name,value in fields.items() if name.lower()=='content-length'))
+                body=await reader.readexactly(length)
+                received.append((lines[0],body,length))
+                payload=json.dumps(native_fixtures()[0]).encode()
+                writer.write(b'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: '
+                    +str(len(payload)).encode()+b'\r\nConnection: close\r\n\r\n'+payload)
+                await writer.drain()
+            finally:
+                writer.close();await writer.wait_closed();server_closed.set()
+        server=await asyncio.start_server(handle,'127.0.0.1',0)
+        port=server.sockets[0].getsockname()[1];rec=probe.Recorder();policy_request=request()
+        try:
+            async with httpx.AsyncClient(transport=probe.TraceTransport(rec),trust_env=False) as client:
+                native=SGLangChatBackend(base_url=f'http://127.0.0.1:{port}',manifest=manifest(),
+                    api_key='native-key',client=client)
+                await probe.TrackedBackend(native,rec).generate(policy_request)
+                await asyncio.wait_for(server_closed.wait(),3)
+        finally:
+            server.close();await server.wait_closed()
+        self.assertEqual(len(received),1)
+        method,wire,length=received[0];self.assertEqual(method,'POST /v1/chat/completions HTTP/1.1')
+        self.assertEqual(length,len(wire))
+        data=json.loads(wire);rid=data.pop('rid')
+        self.assertEqual(canonical_json(data),native.request_payload(policy_request))
+        prepared=next(e for e in rec.events if e['kind']=='native_rid_prepared')
+        self.assertEqual(prepared['rid'],rid)
+        self.assertEqual(prepared['native_wire_sha256'],hashlib.sha256(wire).hexdigest())
+        self.assertTrue(any(e['kind']=='native_http_body_sent' and e['rid']==rid for e in rec.events))
+        self.assertTrue(any(e['kind']=='native_response_headers' and e['http_status']==200 for e in rec.events))
+
+    async def test_cancel_closes_real_http_connection_without_claiming_engine_abort(self):
+        received=asyncio.Event();closed=asyncio.Event();wire=[]
+        async def handle(reader,writer):
+            try:
+                header=await reader.readuntil(b'\r\n\r\n')
+                lines=header.decode('ascii').split('\r\n')
+                fields=dict(line.split(':',1) for line in lines[1:] if ':' in line)
+                length=int(next(value for name,value in fields.items() if name.lower()=='content-length'))
+                wire.append(await reader.readexactly(length));received.set()
+                if await reader.read()==b'': closed.set()
+            finally:
+                writer.close();await writer.wait_closed()
+        server=await asyncio.start_server(handle,'127.0.0.1',0)
+        port=server.sockets[0].getsockname()[1];rec=probe.Recorder()
+        try:
+            async with httpx.AsyncClient(transport=probe.TraceTransport(rec),trust_env=False) as client:
+                native=SGLangChatBackend(base_url=f'http://127.0.0.1:{port}',manifest=manifest(),client=client)
+                task=asyncio.create_task(probe.TrackedBackend(native,rec).generate(request()))
+                await asyncio.wait_for(received.wait(),3)
+                task.cancel()
+                with self.assertRaises(asyncio.CancelledError):await task
+                await asyncio.wait_for(closed.wait(),3)
+        finally:
+            server.close();await server.wait_closed()
+        rid=json.loads(wire[0])['rid']
+        kinds=[e['kind'] for e in rec.events if e.get('rid')==rid]
+        self.assertIn('native_http_cancelled',kinds)
+        self.assertIn('backend_cancelled',kinds)
+        self.assertIn('backend_exit',kinds)
+        self.assertFalse(any(e.get('engine_abort_verified') is True for e in rec.events))
     async def test_barrier_fails_closed_if_request_finishes_first(self):
         rec=probe.Recorder();task=asyncio.create_task(asyncio.sleep(0));await task
         async def observe():return (1,0)

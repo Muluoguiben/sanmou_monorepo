@@ -4,8 +4,11 @@
 Use a dedicated, idle single-model SGLang server. /v1/loads must expose a
 single unambiguous running and waiting request gauges. A nonzero gauge after HTTP body
 transmission is an isolation-based admission observation, not a native RID
-or proof that cancellation stops decoding. No prompts, bodies, or keys are
-written. This tool never allocates or stops a runtime or model service.
+acknowledgement or proof that cancellation stops decoding. RIDs are locally
+generated and added only to the probe's SGLang HTTP request; neither an HTTP
+send nor a locally recorded RID establishes that the engine accepted it.
+No prompts, bodies, or keys are written. This tool never allocates or stops a
+runtime or model service.
 """
 from __future__ import annotations
 import argparse
@@ -18,6 +21,7 @@ import json
 import math
 import os
 from pathlib import Path
+import secrets
 import socket
 import stat
 import time
@@ -28,17 +32,31 @@ from pioneer_agent.adapters.policy_http import SGLangChatBackend
 from pioneer_agent.app.policy_gateway import create_app
 from sanmou_common.policy_contracts import PolicyManifest, PolicyRequest, canonical_json, decode_json
 
-_CURRENT = contextvars.ContextVar('probe_invocation', default='')
+_CURRENT = contextvars.ContextVar('probe_invocation', default=None)
 
 class Recorder:
     def __init__(self):
         self.events = []
         self.sent = {}
         self.active = set()
-    def record(self, kind, invocation):
-        self.events.append({'kind': kind, 'invocation': invocation, 'monotonic': time.monotonic()})
+        self.bindings = {}
+        self.rids = set()
+    def record(self, kind, invocation, *, status_code=None):
+        event={'kind': kind, 'invocation': invocation, 'monotonic': time.monotonic()}
+        if invocation in self.bindings:
+            event.update(self.bindings[invocation])
+        if status_code is not None:
+            event['http_status'] = status_code
+        self.events.append(event)
     def sent_event(self, invocation):
         return self.sent.setdefault(invocation, asyncio.Event())
+
+    def bind(self, invocation, policy_sha256, manifest_sha256, native_payload_sha256):
+        if invocation in self.bindings:
+            raise RuntimeError('duplicate_probe_invocation')
+        self.bindings[invocation] = {'policy_request_sha256': policy_sha256,
+            'manifest_sha256': manifest_sha256,
+            'native_original_sha256': native_payload_sha256}
 
 class TraceTransport(httpx.AsyncBaseTransport):
     def __init__(self, recorder, inner=None):
@@ -46,6 +64,35 @@ class TraceTransport(httpx.AsyncBaseTransport):
         self.inner = inner or httpx.AsyncHTTPTransport(retries=0)
     async def handle_async_request(self, request):
         invocation = _CURRENT.get()
+        if invocation is None or invocation not in self.recorder.bindings:
+            raise RuntimeError('unbound_native_dispatch')
+        binding = self.recorder.bindings[invocation]
+        if 'rid' in binding:
+            raise RuntimeError('repeated_native_dispatch')
+        if (request.method != 'POST' or request.url.path != '/v1/chat/completions'
+                or request.url.query or request.headers.get('content-encoding')
+                or request.headers.get('transfer-encoding')):
+            raise RuntimeError('unexpected_native_transport')
+        original = request.content
+        if hashlib.sha256(original).hexdigest() != binding['native_original_sha256']:
+            raise RuntimeError('native_payload_mismatch')
+        payload = decode_json(original)
+        if not isinstance(payload, dict) or 'rid' in payload:
+            raise RuntimeError('invalid_native_payload')
+        # All generated IDs have the same fixed length: no two distinct IDs
+        # can be prefixes of one another in SGLang's prefix-based abort logic.
+        rid = secrets.token_hex(16)
+        if len(rid) != 32 or any(c not in '0123456789abcdef' for c in rid) or rid in self.recorder.rids:
+            raise RuntimeError('invalid_or_reused_native_rid')
+        payload['rid'] = rid
+        wire = canonical_json(payload)
+        self.recorder.rids.add(rid)
+        binding.update(rid=rid, native_wire_sha256=hashlib.sha256(wire).hexdigest())
+        self.recorder.record('native_rid_prepared', invocation)
+        headers=httpx.Headers(request.headers)
+        headers.pop('content-length', None)
+        request=httpx.Request(request.method, request.url, headers=headers, content=wire,
+                              extensions=dict(request.extensions))
         previous = request.extensions.get('trace')
         async def trace(name, info):
             if previous is not None:
@@ -54,7 +101,16 @@ class TraceTransport(httpx.AsyncBaseTransport):
                 self.recorder.record('native_http_body_sent', invocation)
                 self.recorder.sent_event(invocation).set()
         request.extensions['trace'] = trace
-        return await self.inner.handle_async_request(request)
+        try:
+            response=await self.inner.handle_async_request(request)
+            self.recorder.record('native_response_headers', invocation, status_code=response.status_code)
+            return response
+        except asyncio.CancelledError:
+            self.recorder.record('native_http_cancelled', invocation)
+            raise
+        except Exception:
+            self.recorder.record('native_http_error', invocation)
+            raise
     async def aclose(self):
         await self.inner.aclose()
 
@@ -63,6 +119,9 @@ class TrackedBackend:
         self.backend, self.recorder = backend, recorder
     async def generate(self, request):
         invocation = request.invocation_id
+        native_payload=self.backend.request_payload(request)
+        self.recorder.bind(invocation, request.sha256, request.manifest.sha256,
+                           hashlib.sha256(native_payload).hexdigest())
         self.recorder.active.add(invocation)
         self.recorder.record('backend_enter', invocation)
         token = _CURRENT.set(invocation)
@@ -237,7 +296,7 @@ async def one_probe(mode, manifest, template, gateway_key, backend, recorder, ob
                     'gateway_counts':dict(app.state.gateway_counters),
                     'backend_idle_and_native_load_zero':idle,
                     'engine_abort_verified':False,
-                    'engine_abort_reason':'native_request_id_and_decode_stop_not_observed'}
+                    'engine_abort_reason':'native_rid_not_attested_and_decode_stop_not_observed'}
         finally:
             if not first.done():
                 first.cancel()
@@ -293,8 +352,9 @@ async def main(args):
                 code=str(exc) if str(exc) in known else 'unspecified'
                 result={'mode':args.mode,'outcome':'failed_or_inconclusive','error_type':type(exc).__name__,
                         'error_code':code,'engine_abort_verified':False}
-    result.update({'schema':'gateway-resilience-probe-v1','manifest_sha256':manifest.sha256,'binding_sha256':binding_sha256,'prompt_sha256':prompt_sha256,'sampling_sha256':hashlib.sha256(canonical_json(manifest.sampling.value())).hexdigest(),'events':rec.events,
-                   'native_observer':'isolated_v1_loads','game_input_dispatches':0})
+    result.update({'schema':'gateway-resilience-probe-v2','manifest_sha256':manifest.sha256,'binding_sha256':binding_sha256,'prompt_sha256':prompt_sha256,'sampling_sha256':hashlib.sha256(canonical_json(manifest.sampling.value())).hexdigest(),'events':rec.events,
+                   'native_observer':'isolated_v1_loads','rid_scope':'client_assigned_not_engine_attested',
+                   'game_input_dispatches':0})
     data=(json.dumps(result,indent=2)+'\n').encode()
     if gateway_key.encode() in data or native_key.encode() in data: raise ValueError('secret_in_output')
     fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)

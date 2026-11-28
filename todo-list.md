@@ -1,8 +1,14 @@
 # Todo List
 
-更新：2026-11-04。产品依据：[大乔 PRD v2](docs/design/daqiao-prd-2026-10-29-v2/PRD.md) · [设计规范 v2](docs/design/daqiao-design-system-2026-10-29-v2/DESIGN-SYSTEM.md)；工程依据：[规划 v10](docs/sanmou-multimodal-agent-plan-2026-10-23-v10.md) · [MS0 接口约定 v4](docs/contracts/harness-ms0-episode-contract-v4.md)。已有的只读任务调度和知识问答功能继续复用，下面列的是需要补齐的工作。
+更新：2026-11-28。产品依据：[大乔 PRD v2](docs/design/daqiao-prd-2026-10-29-v2/PRD.md) · [设计规范 v2](docs/design/daqiao-design-system-2026-10-29-v2/DESIGN-SYSTEM.md)；工程依据：[规划 v10](docs/sanmou-multimodal-agent-plan-2026-10-23-v10.md) · [MS0 接口约定 v4](docs/contracts/harness-ms0-episode-contract-v4.md)。已有的只读任务调度和知识问答功能继续复用，下面列的是需要补齐的工作。
 
 历史进展与验收记录见[历史归档](docs/archive/todo-history/2026-10-23.md)。下面的大阶段保留整体验收状态；Mac 首批本地实现单独记录，不把模拟结果算成云 GPU 或 Windows 实机通过。
+
+## 2026-11-28 Mac 模型工程：取消与断网证据准备
+
+- [x] 在 `a7de282` 基线上，为测试探针补充随机 native RID 与 invocation、请求／清单／原生正文摘要的关联，并在本地 socket 与合成服务验证发送、取消及不泄露认证信息；这不证明真实 SGLang 已接收 RID 或停止解码。
+- [x] 使用实际项目 adapter／网关、本地双向 TCP 中继和合成后端验证断链、原调用去重与未知用量结算，以及新调用恢复；主管最终相关组合回归 78/78 通过。[本地记录](docs/test-reports/2026-11-28/mac-model-offline.md)、[请求级验收约定](docs/test-reports/2026-11-28/model-cancellation-evidence.md)。
+- [ ] 在另行授权的独占云环境中确认真实引擎接收同一 RID、请求级终态和停止解码；实际 Mac／云断网与恢复、Windows 工具和训练仍分别待验。本批未申请付费 GPU 或修改现有云服务。
 
 ## 2026-11-04 大乔产品首批开发
 
