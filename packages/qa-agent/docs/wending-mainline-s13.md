@@ -16,6 +16,30 @@ PYTHONPATH=src:../sanmou-common/src python3.12 -m qa_agent.app.query answer_rule
 PYTHONPATH=src:../sanmou-common/src python3.12 -m qa_agent.app.query resolve_term "第八章" --domain chapter
 ```
 
+## 各章任务成本与土地增量
+
+以下已应用两处玩家校正。点击章号可查逐项奖励。表内为未扣除奖励的消耗，横杠表示图中未列。内城土地和鸡腿属于整章奖励，城外上限来自单项任务。
+
+| 主线章节 | 行数 | 木材 | 铁矿 | 石料 | 新增内城地 | 城外上限增量 | 鸡腿 |
+|---|---:|---:|---:|---:|---|---:|---:|
+| [1 初芒锋露](../knowledge_sources/chapters/mainline.yaml#L1) | 4 | 3,300 | 3,300 | 4,400 | — | — | — |
+| [2 百废待兴](../knowledge_sources/chapters/mainline.yaml#L50) | 4 | 27,800 | 27,800 | 36,400 | — | — | 2 |
+| [3 养精蓄锐](../knowledge_sources/chapters/mainline.yaml#L98) | 6 | 93,500 | 93,500 | 125,000 | — | — | 2 |
+| [4 养精蓄锐](../knowledge_sources/chapters/mainline.yaml#L151) | 5 | — | — | — | 3 级 × 2 | — | 2 |
+| [5 （未列标题）](../knowledge_sources/chapters/mainline.yaml#L204) | 8 | 164,600 | 164,600 | 201,800 | 3 级 × 2 | — | 2 |
+| [6 平定贼寇](../knowledge_sources/chapters/mainline.yaml#L268) | 6 | 60,000 | 60,000 | 80,000 | 3 级 × 2 | 2 | 2 |
+| [7 过关斩将](../knowledge_sources/chapters/mainline.yaml#L325) | 8 | 210,000 | 210,000 | 280,000 | 4 级 × 2 | — | 2 |
+| [8 百战不殆](../knowledge_sources/chapters/mainline.yaml#L388) | 11 | 210,300 | 210,300 | 246,400 | 5 级 × 2 | 2 | 2 |
+| [9 势如破竹](../knowledge_sources/chapters/mainline.yaml#L466) | 13 | 312,000 | 312,000 | 395,000 | 5 级 × 2 | 3 | 3 |
+| [10 忠肝义胆](../knowledge_sources/chapters/mainline.yaml#L546) | 10 | 525,300 | 525,300 | 630,600 | — | 3 | 4 |
+| [11 运筹帷幄](../knowledge_sources/chapters/mainline.yaml#L615) | 11 | 1,021,000 | 1,021,000 | 1,258,000 | 6 级 × 2 | 3 | — |
+| [12 决胜千里](../knowledge_sources/chapters/mainline.yaml#L690) | 10 | 434,400 | 434,400 | 463,200 | — | 4 | — |
+| [13 横扫六合](../knowledge_sources/chapters/mainline.yaml#L758) | 14 | 2,214,500 | 2,214,500 | 2,808,000 | 7 级 × 2 | 5 | — |
+| [14 名扬四海](../knowledge_sources/chapters/mainline.yaml#L845) | 10 | 2,319,500 | 2,319,500 | 2,937,000 | 7 级 × 2 | 5 | — |
+| [15 远交近攻](../knowledge_sources/chapters/mainline.yaml#L926) | 8 | 436,800 | 436,800 | 470,400 | 8 级 × 2 | 5 | — |
+| [16 上兵伐谋](../knowledge_sources/chapters/mainline.yaml#L992) | 7 | 1,380,000 | 1,380,000 | 1,840,000 | — | 5 | — |
+| [17 天下归心](../knowledge_sources/chapters/mainline.yaml#L1051) | 11 | 6,929,600 | 6,929,600 | 8,122,800 | — | 5 | — |
+
 ## 如何读数
 
 - `cost` 和 `reward` 分别是每行任务的消耗与奖励，`total_cost`、`total_reward` 只加总各自的数值列。多级升级的金额沿用原表起点，已经部分完成时不能再扣全额。
@@ -36,3 +60,14 @@ PYTHONPATH=src:../sanmou-common/src python3.12 -m qa_agent.app.query resolve_ter
 ## 待核对
 
 第 14 章第 3 行写作「内城开垦5开土地至8级」，疑为 5 块，未作数值推断。第 15 章原图 8 行，未列精训营，后续版本的精训营条件未据评论补录。新增来源需要明确版本与适用范围。
+
+## 离线验证
+
+- 2026-12-14，章节数据与查询实现固定在 [4e6e572](https://github.com/Muluoguiben/sanmou_monorepo/commit/4e6e5724161d16b2ea813d1cf034e4553bd5110d)。新版开发评测 v6 继承 v5 的问题与标签，12 个开发样例的检索结果和排序一致。E0 v3 只校验评测准备状态，未建立人工金标准或独立保留集。
+- [章节回归](../tests/test_wending_chapters.py)检查原件摘要、各行复算、玩家校正、长章节末项、跨赛季与缺章拒答、重新发布和查询。Mac 专项 86 项通过。Linux Python 3.12 全套 QA 535 项、common 15 项通过，pioneer 1,424 项通过、2 项仅适用于 Windows 的测试跳过。首次运行 pioneer 时子进程缺 Pillow，在独立环境加入依赖后重跑全套通过。
+- 可从 QA 包目录重验。基线使用的全部知识源和生产源码变化都需要显式版本更新，不覆盖历史冻结文件。
+
+```bash
+PYTHONPATH=src:../sanmou-common/src python3.12 -B -m unittest discover -s tests -p 'test_wending_chapters.py'
+PYTHONPATH=src:../sanmou-common/src python3.12 -B scripts/verify_e0_review_v3.py
+```

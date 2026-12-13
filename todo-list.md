@@ -1,8 +1,15 @@
 # Todo List
 
-更新：2026-12-13。产品依据：[大乔 PRD v2](docs/design/daqiao-prd-2026-10-29-v2/PRD.md) · [设计规范 v2](docs/design/daqiao-design-system-2026-10-29-v2/DESIGN-SYSTEM.md)；工程依据：[规划 v10](docs/sanmou-multimodal-agent-plan-2026-10-23-v10.md) · [MS0 接口约定 v4](docs/contracts/harness-ms0-episode-contract-v4.md)。已有的只读任务调度和知识问答功能继续复用，下面列的是需要补齐的工作。
+更新：2026-12-14。产品依据：[大乔 PRD v2](docs/design/daqiao-prd-2026-10-29-v2/PRD.md) · [设计规范 v2](docs/design/daqiao-design-system-2026-10-29-v2/DESIGN-SYSTEM.md)；工程依据：[规划 v10](docs/sanmou-multimodal-agent-plan-2026-10-23-v10.md) · [MS0 接口约定 v4](docs/contracts/harness-ms0-episode-contract-v4.md)。已有的只读任务调度和知识问答功能继续复用，下面列的是需要补齐的工作。
 
 历史进展与验收记录见[历史归档](docs/archive/todo-history/2026-10-23.md)。下面的大阶段保留整体验收状态；Mac 首批本地实现单独记录，不把模拟结果算成云 GPU 或 Windows 实机通过。
+
+## 2026-12-14 开荒目标与 QA 章节知识
+
+- [x] 用户已明确以白板新号为第一阶段起点，目标是在授权范围内全自动建号、抽卡、配将、出战占地、入盟和推进开荒。最终覆盖全新平台账号注册并在 S1 创角、已登录账号跨服创角、老号进入问鼎赛季三种起点。此项只确认需求，实机权限和验收状态未变。
+- [x] QA 已收录[问鼎 S13 第 1–17 章任务和奖励](packages/qa-agent/docs/wending-mainline-s13.md)，含 146 行任务、章节奖励和领地增量。第 5 章君王殿木铁各 75,000、第 8 章仓库铁 48,000 按玩家校正并复算，原值另存。
+- [x] [章节数据与查询实现](https://github.com/Muluoguiben/sanmou_monorepo/commit/4e6e5724161d16b2ea813d1cf034e4553bd5110d)绑定 QA v6 和 E0 v3，保留旧评测。Linux 全套 1,974 项通过、2 项 Windows 专项跳过。未运行游戏或训练。
+- [ ] 补充第 18–20 章可靠资料，复核第 14 章内城开垦数量原文和第 15 章精训营版本差异。单独采集 S1 任务、奖励及解锁前后证据，避免把问鼎表套用到白板新号。
 
 ## 2026-12-13 Mac 开荒实录采集与审阅
 
