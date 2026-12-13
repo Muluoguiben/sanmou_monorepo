@@ -1,8 +1,15 @@
 # Todo List
 
-更新：2026-11-28。产品依据：[大乔 PRD v2](docs/design/daqiao-prd-2026-10-29-v2/PRD.md) · [设计规范 v2](docs/design/daqiao-design-system-2026-10-29-v2/DESIGN-SYSTEM.md)；工程依据：[规划 v10](docs/sanmou-multimodal-agent-plan-2026-10-23-v10.md) · [MS0 接口约定 v4](docs/contracts/harness-ms0-episode-contract-v4.md)。已有的只读任务调度和知识问答功能继续复用，下面列的是需要补齐的工作。
+更新：2026-12-13。产品依据：[大乔 PRD v2](docs/design/daqiao-prd-2026-10-29-v2/PRD.md) · [设计规范 v2](docs/design/daqiao-design-system-2026-10-29-v2/DESIGN-SYSTEM.md)；工程依据：[规划 v10](docs/sanmou-multimodal-agent-plan-2026-10-23-v10.md) · [MS0 接口约定 v4](docs/contracts/harness-ms0-episode-contract-v4.md)。已有的只读任务调度和知识问答功能继续复用，下面列的是需要补齐的工作。
 
 历史进展与验收记录见[历史归档](docs/archive/todo-history/2026-10-23.md)。下面的大阶段保留整体验收状态；Mac 首批本地实现单独记录，不把模拟结果算成云 GPU 或 Windows 实机通过。
+
+## 2026-12-13 Mac 开荒实录采集与审阅
+
+- [x] [本批采集与核对方法](docs/test-reports/2026-12-13/gameplay-intake.md)已记录。核实 65 位 UP 主的 235 个投稿，247 个分 P 的公开画面轨已保存在 Mac，保留来源、分 P、原始时间戳和文件摘要。原片及审阅记录不进 Git。
+- [x] 按显示顺序看过用户指定的两条样片和本批谋圣卧龙 24 条投稿的逐帧缩略图，二者有一条重叠。局部操作另查片源尺寸，所见与疑点分开保存。
+- [ ] 继续完成其余投稿的逐帧检查。对时间异常、素材重复、跨角色剪辑和字幕错位单独复核。以本地 `data/sft_video/bilibili-2026-12-13/progress.json` 与观察记录核对范围。
+- [ ] 全部看完后再考虑组合关键帧。核对素材用途、隐私、同源划分和动作发生前可见信息，逐条审核后再决定能否进入监督微调数据集。
 
 ## 2026-11-28 Mac 模型工程：取消与断网证据准备
 
