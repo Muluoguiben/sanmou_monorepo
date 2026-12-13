@@ -4,7 +4,15 @@ from pathlib import Path
 
 from qa_agent.index.search_index import SearchIndex
 from qa_agent.knowledge.loader import load_entries
-from qa_agent.knowledge.models import Coverage, Domain, EvidenceItem, KnowledgeEntry, QueryResponse
+from qa_agent.knowledge.models import Coverage, Domain, EntryKind, EvidenceItem, KnowledgeEntry, QueryResponse
+
+
+def _answer_text(entry: KnowledgeEntry) -> str:
+    lines = entry.answer_lines()
+    if entry.entry_kind == EntryKind.CHAPTER_PROFILE:
+        # Include the source caveats, chapter payout and every task, even for long chapters.
+        return "\n".join(lines)
+    return "；".join(lines[:3])
 
 
 class QueryService:
@@ -62,7 +70,7 @@ class QueryService:
             return self._not_found_response(question, parsed_domain)
 
         top = matches[0]
-        answer = "；".join(top.answer_lines()[:3])
+        answer = _answer_text(top)
         coverage = Coverage.EXACT if self._question_has_explicit_term(question, top) else Coverage.PARTIAL
         confidence = top.confidence if coverage is Coverage.EXACT else min(top.confidence, 0.78)
         return QueryResponse(
@@ -74,7 +82,7 @@ class QueryService:
         )
 
     def _entry_response(self, entry: KnowledgeEntry, coverage: Coverage) -> QueryResponse:
-        answer = "；".join(entry.answer_lines()[:3])
+        answer = _answer_text(entry)
         return QueryResponse(
             answer=answer,
             evidence=[self._to_evidence(entry, entry.answer_lines()[0])],

@@ -4,7 +4,12 @@ from collections import defaultdict
 from datetime import date
 import re
 
+from qa_agent.knowledge.chapters import ChapterProfile
 from qa_agent.knowledge.models import Domain, KnowledgeEntry
+
+
+_CHAPTER = re.compile(r"第([0-9零一二三四五六七八九十百]+)章|(?<![s\d])(\d+)章")
+_OTHER_CAMPAIGN = re.compile(r"(?:军演|远征|烽烟纪略)(?:通关)?第?[0-9零一二三四五六七八九十百]+章")
 
 
 def normalize_text(value: str) -> str:
@@ -19,6 +24,7 @@ class SearchIndex:
         if len(self.by_id) != len(entries):
             raise ValueError("Duplicate knowledge entry id in index")
         self.term_to_ids: dict[str, list[str]] = defaultdict(list)
+        self.chapters = [entry for entry in entries if isinstance(entry.structured_data, ChapterProfile)]
         for entry in entries:
             for term in entry.searchable_terms():
                 normalized = normalize_text(term)
@@ -31,11 +37,45 @@ class SearchIndex:
         entries = [self.by_id[entry_id] for entry_id in entry_ids]
         return self._filter_and_sort(entries, domain=domain)
 
+    def mainline_matches(self, query: str, domain: Domain | None = None) -> list[KnowledgeEntry] | None:
+        """Keep explicitly numbered chapters out of fuzzy matching, including misses."""
+        if not self.chapters or domain not in (None, Domain.CHAPTER):
+            return None
+        text = re.sub(r"\s+", "", query.lower())
+        exact = self.resolve_term(query, domain)
+        if exact:
+            return exact if isinstance(exact[0].structured_data, ChapterProfile) else None
+        mainline = _OTHER_CAMPAIGN.sub("", text)
+        if mainline != text and not _CHAPTER.search(mainline):
+            return None
+        seasons = {s.upper() for s in re.findall(r"s\d+", text)}
+        numbers = _CHAPTER.findall(mainline)
+        if numbers:
+            # Exact chapter aliases keep e.g. 第十四章 distinct from 第四章 and 第十章.
+            candidates = {entry.id: entry for ordinal, digits in numbers
+                          for entry in self.resolve_term(f"第{ordinal or digits}章", Domain.CHAPTER)
+                          if isinstance(entry.structured_data, ChapterProfile)}
+        else:
+            # Only a complete task alias (e.g. 军营20级) can select a chapter without a number.
+            aliases = [(len(alias), entry) for entry in self.chapters
+                       for alias in entry.aliases if alias.lower() in text]
+            if not aliases:
+                return None
+            longest = max(size for size, _ in aliases)
+            candidates = {entry.id: entry for size, entry in aliases if size == longest}
+        return [entry for entry in candidates.values()
+                if not seasons or seasons == {entry.structured_data.season}]
+
     def search(self, query: str, domain: Domain | None = None) -> list[KnowledgeEntry]:
+        chapters = self.mainline_matches(query, domain)
+        if chapters is not None:
+            return chapters
         normalized_query = normalize_text(query)
         scored: list[tuple[int, KnowledgeEntry]] = []
         for entry in self.entries:
             if domain and entry.domain != domain:
+                continue
+            if isinstance(entry.structured_data, ChapterProfile):
                 continue
             score = self._score_entry(entry, query, normalized_query)
             if score > 0:

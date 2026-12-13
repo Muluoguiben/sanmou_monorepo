@@ -1,0 +1,1122 @@
+- id: wending-s13-chapter-01
+  domain: chapter
+  entry_kind: chapter_profile
+  topic: 问鼎赛季第一章
+  aliases:
+  - 第一章
+  - 第1章
+  - 问鼎赛季第1章
+  - 问鼎第一章
+  - 问鼎第1章
+  - 第一章任务
+  - 第1章任务
+  - 第一章奖励
+  - 第1章奖励
+  - 第一章初芒锋露
+  - 初芒锋露
+  facts:
+  - 问鼎赛季 S13《兴汉讨逆》第一章「初芒锋露」，蘸酱孙小妹原表列出4行。
+  constraints:
+  - 玩家攻略，未列项不推定为零。各行消耗对应原表的推进阶段，不能当作任意起点的单级价格。
+  source_type: manual_rule
+  source_ref: BILIBILI:BV18JAUzyEvj#reply293793480832/chapter-01
+  updated_at: '2026-12-14'
+  confidence: 0.85
+  related_topics:
+  - 问鼎赛季章节任务与奖励
+  priority: 80
+  structured_data:
+    season: S13
+    chapter: 1
+    title: 初芒锋露
+    chapter_reward: {黄金: 100, 铜币: 20000}
+    tasks:
+    - name: 建造民居
+      cost: {木材: 300, 铁矿: 300, 石料: 400}
+      reward: {木材: 1000, 铁矿: 1000, 石料: 2000}
+    - name: 建造仓库
+      cost: {木材: 3000, 铁矿: 3000, 石料: 4000}
+      reward: {木材: 4000, 铁矿: 4000, 石料: 5000}
+    - name: 投入1点天赋
+      cost: {}
+      reward: {铜币: 10000}
+      bonus: {天赋经验: 50}
+    - name: 内城开垦1块土地至2级
+      cost: {}
+      reward: {木材: 3000, 铁矿: 3000, 石料: 3000, 粮食: 3000}
+    total_cost: {木材: 3300, 铁矿: 3300, 石料: 4400}
+    total_reward: {木材: 8000, 铁矿: 8000, 石料: 10000, 粮食: 3000, 铜币: 10000}
+
+- id: wending-s13-chapter-02
+  domain: chapter
+  entry_kind: chapter_profile
+  topic: 问鼎赛季第二章
+  aliases:
+  - 第二章
+  - 第2章
+  - 问鼎赛季第2章
+  - 问鼎第二章
+  - 问鼎第2章
+  - 第二章任务
+  - 第2章任务
+  - 第二章奖励
+  - 第2章奖励
+  - 第二章百废待兴
+  - 百废待兴
+  facts:
+  - 问鼎赛季 S13《兴汉讨逆》第二章「百废待兴」，蘸酱孙小妹原表列出4行。
+  constraints:
+  - 玩家攻略，未列项不推定为零。各行消耗对应原表的推进阶段，不能当作任意起点的单级价格。
+  source_type: manual_rule
+  source_ref: BILIBILI:BV18JAUzyEvj#reply293793480832/chapter-02
+  updated_at: '2026-12-14'
+  confidence: 0.85
+  related_topics:
+  - 问鼎赛季章节任务与奖励
+  priority: 80
+  structured_data:
+    season: S13
+    chapter: 2
+    title: 百废待兴
+    chapter_reward: {黄金: 100, 铜币: 20000, 鸡腿: 2}
+    tasks:
+    - name: 君王殿2级
+      cost: {木材: 27000, 铁矿: 27000, 石料: 36000}
+      reward: {木材: 25000, 铁矿: 25000, 石料: 32000}
+    - name: 建造磨坊
+      cost: {木材: 300, 铁矿: 300, 石料: 400}
+      reward: {木材: 1000, 铁矿: 1000, 石料: 2000}
+    - name: 建造石工所
+      cost: {木材: 500, 铁矿: 500}
+      reward: {木材: 2000, 铁矿: 2000}
+    - name: 内城开垦4块土地至2级
+      cost: {}
+      reward: {木材: 3000, 铁矿: 3000, 石料: 3000, 粮食: 3000}
+    total_cost: {木材: 27800, 铁矿: 27800, 石料: 36400}
+    total_reward: {木材: 31000, 铁矿: 31000, 石料: 37000, 粮食: 3000}
+
+- id: wending-s13-chapter-03
+  domain: chapter
+  entry_kind: chapter_profile
+  topic: 问鼎赛季第三章
+  aliases:
+  - 第三章
+  - 第3章
+  - 问鼎赛季第3章
+  - 问鼎第三章
+  - 问鼎第3章
+  - 第三章任务
+  - 第3章任务
+  - 第三章奖励
+  - 第3章奖励
+  - 第三章养精蓄锐
+  facts:
+  - 问鼎赛季 S13《兴汉讨逆》第三章「养精蓄锐」，蘸酱孙小妹原表列出6行。
+  constraints:
+  - 玩家攻略，未列项不推定为零。各行消耗对应原表的推进阶段，不能当作任意起点的单级价格。
+  source_type: manual_rule
+  source_ref: BILIBILI:BV18JAUzyEvj#reply293793480832/chapter-03
+  updated_at: '2026-12-14'
+  confidence: 0.85
+  related_topics:
+  - 问鼎赛季章节任务与奖励
+  priority: 80
+  structured_data:
+    season: S13
+    chapter: 3
+    title: 养精蓄锐
+    chapter_reward: {黄金: 100, 铜币: 20000, 鸡腿: 2}
+    tasks:
+    - name: 君王殿3级
+      cost: {木材: 45000, 铁矿: 45000, 石料: 60000}
+      reward: {木材: 42000, 铁矿: 42000, 石料: 56000}
+    - name: 任意1个战法达到4级
+      cost: {}
+      reward: {铜币: 20000}
+    - name: 建造木工所
+      cost: {铁矿: 500, 石料: 500}
+      reward: {铁矿: 2000, 石料: 2000}
+    - name: 建造治铁场
+      cost: {木材: 500, 石料: 500}
+      reward: {木材: 2000, 石料: 2000}
+    - name: 提升仓库至3级
+      cost: {木材: 18000, 铁矿: 18000, 石料: 24000}
+      reward: {木材: 20000, 铁矿: 20000, 石料: 25000}
+    - name: 提升征兵所至3级
+      cost: {木材: 30000, 铁矿: 30000, 石料: 40000}
+      reward: {木材: 27000, 铁矿: 27000, 石料: 36000}
+    total_cost: {木材: 93500, 铁矿: 93500, 石料: 125000}
+    total_reward: {木材: 91000, 铁矿: 91000, 石料: 121000, 铜币: 20000}
+
+- id: wending-s13-chapter-04
+  domain: chapter
+  entry_kind: chapter_profile
+  topic: 问鼎赛季第四章
+  aliases:
+  - 第四章
+  - 第4章
+  - 问鼎赛季第4章
+  - 问鼎第四章
+  - 问鼎第4章
+  - 第四章任务
+  - 第4章任务
+  - 第四章奖励
+  - 第4章奖励
+  - 第四章养精蓄锐
+  facts:
+  - 问鼎赛季 S13《兴汉讨逆》第四章「养精蓄锐」，蘸酱孙小妹原表列出5行。
+  constraints:
+  - 玩家攻略，未列项不推定为零。各行消耗对应原表的推进阶段，不能当作任意起点的单级价格。
+  source_type: manual_rule
+  source_ref: BILIBILI:BV18JAUzyEvj#reply293793480832/chapter-04
+  updated_at: '2026-12-14'
+  confidence: 0.85
+  related_topics:
+  - 问鼎赛季章节任务与奖励
+  priority: 80
+  structured_data:
+    season: S13
+    chapter: 4
+    title: 养精蓄锐
+    chapter_reward: {黄金: 100, 铜币: 20000, 鸡腿: 2}
+    inner_land_level: 3
+    inner_land_count: 2
+    tasks:
+    - name: 内城开垦4块土地至3级
+      cost: {}
+      reward: {木材: 3000, 铁矿: 3000, 石料: 3000, 粮食: 3000}
+    - name: 查看1次土地守军
+      cost: {}
+      reward: {木材: 5000, 铁矿: 5000, 石料: 5000}
+    - name: 内城开垦1块土地至4级
+      cost: {}
+      reward: {木材: 3000, 铁矿: 3000, 石料: 3000, 粮食: 3000}
+    - name: 完成1次军演
+      cost: {}
+      reward: {铜币: 20000}
+    - name: 投入2点天赋
+      cost: {}
+      reward: {铜币: 10000}
+      bonus: {天赋经验: 50}
+    total_cost: {}
+    total_reward: {木材: 11000, 铁矿: 11000, 石料: 11000, 粮食: 6000, 铜币: 30000}
+
+- id: wending-s13-chapter-05
+  domain: chapter
+  entry_kind: chapter_profile
+  topic: 问鼎赛季第五章
+  aliases:
+  - 第五章
+  - 第5章
+  - 问鼎赛季第5章
+  - 问鼎第五章
+  - 问鼎第5章
+  - 第五章任务
+  - 第5章任务
+  - 君王殿4级
+  - 君王殿升4级
+  - 第五章奖励
+  - 第5章奖励
+  facts:
+  - 问鼎赛季 S13《兴汉讨逆》第五章，蘸酱孙小妹原表列出8行，未写章名。君王殿4级木材、铁矿各75000，按玩家校正值重算合计。
+  constraints:
+  - 玩家攻略，未列项不推定为零。各行消耗对应原表的推进阶段，不能当作任意起点的单级价格。
+  source_type: manual_rule
+  source_ref: BILIBILI:BV18JAUzyEvj#reply293793480832/chapter-05
+  updated_at: '2026-12-14'
+  confidence: 0.75
+  related_topics:
+  - 问鼎赛季章节任务与奖励
+  priority: 80
+  structured_data:
+    season: S13
+    chapter: 5
+    chapter_reward: {黄金: 100, 铜币: 20000, 鸡腿: 2}
+    inner_land_level: 3
+    inner_land_count: 2
+    tasks:
+    - name: 君王殿达到4级
+      cost: {木材: 75000, 铁矿: 75000, 石料: 100000}
+      printed_cost: {木材: 7500, 铁矿: 7500, 石料: 100000}
+      reward: {木材: 60000, 铁矿: 60000, 石料: 80000}
+      note: 木材、铁矿按2026-12-14玩家校正
+    - name: 占领1块3级及以上城外土地
+      cost: {}
+      reward: {木材: 5000, 铁矿: 5000, 石料: 5000, 粮食: 5000}
+    - name: 提升民居至4级
+      cost: {木材: 15300, 铁矿: 15300, 石料: 20400}
+      reward: {木材: 15000, 铁矿: 15000, 石料: 18000}
+    - name: 提升石工所至4级
+      cost: {木材: 25500, 铁矿: 25500}
+      reward: {木材: 24000, 铁矿: 24000}
+    - name: 提升磨坊至4级
+      cost: {木材: 15300, 铁矿: 15300, 石料: 20400}
+      reward: {木材: 15000, 铁矿: 15000, 石料: 18000}
+    - name: 提升木工所至4级
+      cost: {铁矿: 25500, 石料: 25500}
+      reward: {铁矿: 24000, 石料: 24000}
+    - name: 提升治铁场至4级
+      cost: {木材: 25500, 石料: 25500}
+      reward: {木材: 24000, 石料: 24000}
+    - name: 建造集市
+      cost: {木材: 8000, 铁矿: 8000, 石料: 10000}
+      reward: {木材: 7000, 铁矿: 7000, 石料: 9000}
+    total_cost: {木材: 164600, 铁矿: 164600, 石料: 201800}
+    printed_total_cost: {木材: 97100, 铁矿: 97100, 石料: 201800}
+    total_reward: {木材: 150000, 铁矿: 150000, 石料: 178000, 粮食: 5000}
+
+- id: wending-s13-chapter-06
+  domain: chapter
+  entry_kind: chapter_profile
+  topic: 问鼎赛季第六章
+  aliases:
+  - 第六章
+  - 第6章
+  - 问鼎赛季第6章
+  - 问鼎第六章
+  - 问鼎第6章
+  - 第六章任务
+  - 第6章任务
+  - 第六章奖励
+  - 第6章奖励
+  - 第六章平定贼寇
+  - 平定贼寇
+  facts:
+  - 问鼎赛季 S13《兴汉讨逆》第六章「平定贼寇」，蘸酱孙小妹原表列出6行。
+  constraints:
+  - 玩家攻略，未列项不推定为零。各行消耗对应原表的推进阶段，不能当作任意起点的单级价格。
+  source_type: manual_rule
+  source_ref: BILIBILI:BV18JAUzyEvj#reply293793480832/chapter-06
+  updated_at: '2026-12-14'
+  confidence: 0.85
+  related_topics:
+  - 问鼎赛季章节任务与奖励
+  priority: 80
+  structured_data:
+    season: S13
+    chapter: 6
+    title: 平定贼寇
+    chapter_reward: {黄金: 100, 铜币: 20000, 鸡腿: 2}
+    inner_land_level: 3
+    inner_land_count: 2
+    tasks:
+    - name: 集市中购买1件商品
+      cost: {}
+      reward: {铜币: 20000}
+    - name: 征兵所4级
+      cost: {木材: 60000, 铁矿: 60000, 石料: 80000}
+      reward: {木材: 45000, 铁矿: 45000, 石料: 60000}
+    - name: 内城开垦1块土地至4级
+      cost: {}
+      reward: {木材: 5000, 铁矿: 5000, 石料: 5000, 粮食: 5000}
+    - name: 繁荣度4k5
+      cost: {}
+      reward: {铜币: 20000}
+      bonus: {城外领地上限: 2}
+    - name: 占领3块城外土地
+      cost: {}
+      reward: {木材: 5000, 铁矿: 5000, 石料: 5000, 粮食: 5000}
+    - name: 任意一支部队学习3个战法
+      cost: {}
+      reward: {铜币: 10000}
+    total_cost: {木材: 60000, 铁矿: 60000, 石料: 80000}
+    total_reward: {木材: 55000, 铁矿: 55000, 石料: 70000, 粮食: 10000, 铜币: 50000}
+
+- id: wending-s13-chapter-07
+  domain: chapter
+  entry_kind: chapter_profile
+  topic: 问鼎赛季第七章
+  aliases:
+  - 第七章
+  - 第7章
+  - 问鼎赛季第7章
+  - 问鼎第七章
+  - 问鼎第7章
+  - 第七章任务
+  - 第7章任务
+  - 第七章奖励
+  - 第7章奖励
+  - 第七章过关斩将
+  - 过关斩将
+  facts:
+  - 问鼎赛季 S13《兴汉讨逆》第七章「过关斩将」，蘸酱孙小妹原表列出8行。
+  constraints:
+  - 玩家攻略，未列项不推定为零。各行消耗对应原表的推进阶段，不能当作任意起点的单级价格。
+  source_type: manual_rule
+  source_ref: BILIBILI:BV18JAUzyEvj#reply293793480832/chapter-07
+  updated_at: '2026-12-14'
+  confidence: 0.85
+  related_topics:
+  - 问鼎赛季章节任务与奖励
+  priority: 80
+  structured_data:
+    season: S13
+    chapter: 7
+    title: 过关斩将
+    chapter_reward: {黄金: 100, 铜币: 20000, 鸡腿: 2}
+    inner_land_level: 4
+    inner_land_count: 2
+    tasks:
+    - name: 四种资源产量达到4500
+      cost: {}
+      reward: {木材: 10000, 铁矿: 10000, 石料: 10000, 粮食: 10000}
+    - name: 提升征兵所至5级
+      cost: {木材: 90000, 铁矿: 90000, 石料: 120000}
+      reward: {木材: 70000, 铁矿: 70000, 石料: 90000}
+    - name: 君王殿达到5级
+      cost: {木材: 120000, 铁矿: 120000, 石料: 160000}
+      reward: {木材: 72000, 铁矿: 72000, 石料: 90000}
+    - name: 占领4块4级以上城外土地
+      cost: {}
+      reward: {木材: 10000, 铁矿: 10000, 石料: 10000, 粮食: 10000}
+    - name: 提升一个自带战法至7级
+      cost: {}
+      reward: {铜币: 20000}
+    - name: 完成1次内城屯田
+      cost: {}
+      reward: {木材: 10000, 铁矿: 10000, 石料: 10000, 粮食: 10000}
+    - name: 内城开垦8块土地到4级
+      cost: {}
+      reward: {木材: 7500, 铁矿: 7500, 石料: 7500, 粮食: 7500}
+    - name: 任意武将的等级达到15级
+      cost: {}
+      reward: {粮食: 20000, 铜币: 10000}
+      bonus: {兵力: 2000}
+    total_cost: {木材: 210000, 铁矿: 210000, 石料: 280000}
+    total_reward: {木材: 179500, 铁矿: 179500, 石料: 217500, 粮食: 57500, 铜币: 30000}
+
+- id: wending-s13-chapter-08
+  domain: chapter
+  entry_kind: chapter_profile
+  topic: 问鼎赛季第八章
+  aliases:
+  - 第八章
+  - 第8章
+  - 问鼎赛季第8章
+  - 问鼎第八章
+  - 问鼎第8章
+  - 第八章任务
+  - 第8章任务
+  - 仓库5级
+  - 仓库升5级
+  - 第八章奖励
+  - 第8章奖励
+  - 第八章百战不殆
+  - 百战不殆
+  facts:
+  - 问鼎赛季 S13《兴汉讨逆》第八章「百战不殆」，蘸酱孙小妹原表列出11行。仓库5级铁矿消耗48000，按玩家校正值重算合计。
+  constraints:
+  - 玩家攻略，未列项不推定为零。各行消耗对应原表的推进阶段，不能当作任意起点的单级价格。
+  source_type: manual_rule
+  source_ref: BILIBILI:BV18JAUzyEvj#reply293793480832/chapter-08
+  updated_at: '2026-12-14'
+  confidence: 0.75
+  related_topics:
+  - 问鼎赛季章节任务与奖励
+  priority: 80
+  structured_data:
+    season: S13
+    chapter: 8
+    title: 百战不殆
+    chapter_reward: {黄金: 100, 铜币: 20000, 鸡腿: 2}
+    inner_land_level: 5
+    inner_land_count: 2
+    tasks:
+    - name: 提升石工所至7级
+      cost: {木材: 51000, 铁矿: 51000}
+      reward: {木材: 35000, 铁矿: 35000}
+    - name: 提升磨坊至7级
+      cost: {木材: 30600, 铁矿: 30600, 石料: 40800}
+      reward: {木材: 21000, 铁矿: 21000, 石料: 28000}
+    - name: 提升木工所至7级
+      cost: {铁矿: 51000, 石料: 51000}
+      reward: {铁矿: 35000, 石料: 35000}
+    - name: 提升治铁场至7级
+      cost: {木材: 51000, 石料: 51000}
+      reward: {木材: 35000, 石料: 35000}
+    - name: 提升民居至7级
+      cost: {木材: 29700, 铁矿: 29700, 石料: 39600}
+      reward: {木材: 20000, 铁矿: 20000, 石料: 30000}
+    - name: 提升仓库至5级
+      cost: {木材: 48000, 铁矿: 48000, 石料: 64000}
+      printed_cost: {木材: 48000, 石料: 64000}
+      reward: {木材: 36000, 铁矿: 36000, 石料: 54000}
+      note: 铁矿按2026-12-14玩家校正
+    - name: 繁荣度1w
+      cost: {}
+      reward: {铜币: 20000}
+      bonus: {城外领地上限: 2}
+    - name: 内城开垦6块土地至5级
+      cost: {}
+      reward: {木材: 10000, 铁矿: 10000, 石料: 10000, 粮食: 10000}
+    - name: 军演通关第1章第6关
+      cost: {}
+      reward: {木材: 3000, 铁矿: 3000, 石料: 5000}
+    - name: 占领4块5级及以上城外土地
+      cost: {}
+      reward: {木材: 10000, 铁矿: 10000, 石料: 10000, 粮食: 10000}
+    - name: 3个武将达到20级
+      cost: {}
+      reward: {粮食: 30000}
+      bonus: {兵力: 3000}
+    total_cost: {木材: 210300, 铁矿: 210300, 石料: 246400}
+    printed_total_cost: {木材: 210300, 铁矿: 162300, 石料: 246400}
+    total_reward: {木材: 170000, 铁矿: 170000, 石料: 207000, 粮食: 50000, 铜币: 20000}
+
+- id: wending-s13-chapter-09
+  domain: chapter
+  entry_kind: chapter_profile
+  topic: 问鼎赛季第九章
+  aliases:
+  - 第九章
+  - 第9章
+  - 问鼎赛季第9章
+  - 问鼎第九章
+  - 问鼎第9章
+  - 第九章任务
+  - 第9章任务
+  - 第九章奖励
+  - 第9章奖励
+  - 第九章势如破竹
+  - 势如破竹
+  facts:
+  - 问鼎赛季 S13《兴汉讨逆》第九章「势如破竹」，蘸酱孙小妹原表列出13行。
+  constraints:
+  - 玩家攻略，未列项不推定为零。各行消耗对应原表的推进阶段，不能当作任意起点的单级价格。
+  source_type: manual_rule
+  source_ref: BILIBILI:BV18JAUzyEvj#reply293793480832/chapter-09
+  updated_at: '2026-12-14'
+  confidence: 0.85
+  related_topics:
+  - 问鼎赛季章节任务与奖励
+  priority: 80
+  structured_data:
+    season: S13
+    chapter: 9
+    title: 势如破竹
+    chapter_reward: {黄金: 100, 铜币: 30000, 鸡腿: 3}
+    inner_land_level: 5
+    inner_land_count: 2
+    tasks:
+    - name: 君王殿6级
+      cost: {木材: 180000, 铁矿: 180000, 石料: 240000}
+      reward: {木材: 75000, 铁矿: 75000, 石料: 100000}
+    - name: 主城上阵两支部队
+      cost: {}
+      reward: {粮食: 30000}
+      bonus: {兵力: 3000}
+    - name: 繁荣度1w5
+      cost: {}
+      reward: {铜币: 20000}
+      bonus: {城外领地上限: 3}
+    - name: 建造练兵所
+      cost: {木材: 16000, 铁矿: 16000, 石料: 20000}
+      reward: {木材: 12000, 铁矿: 12000, 石料: 16000}
+    - name: 建造军营
+      cost: {木材: 12000, 铁矿: 12000, 石料: 15000}
+      reward: {木材: 6000, 铁矿: 6000, 石料: 8000}
+    - name: 军营3级
+      cost: {木材: 48000, 铁矿: 48000, 石料: 60000}
+      reward: {木材: 24000, 铁矿: 24000, 石料: 32000}
+    - name: 建造研究所
+      cost: {木材: 16000, 铁矿: 16000, 石料: 20000}
+      reward: {木材: 12000, 铁矿: 12000, 石料: 16000}
+    - name: 勇武研究达到1级
+      cost: {木材: 10000, 铁矿: 10000, 石料: 10000}
+      reward: {木材: 6000, 铁矿: 6000, 石料: 6000}
+    - name: 多谋研究达到1级
+      cost: {木材: 10000, 铁矿: 10000, 石料: 10000}
+      reward: {木材: 6000, 铁矿: 6000, 石料: 6000}
+    - name: 铁壁研究达到1级
+      cost: {木材: 10000, 铁矿: 10000, 石料: 10000}
+      reward: {木材: 6000, 铁矿: 6000, 石料: 6000}
+    - name: 神速研究达到1级
+      cost: {木材: 10000, 铁矿: 10000, 石料: 10000}
+      reward: {木材: 6000, 铁矿: 6000, 石料: 6000}
+    - name: 任意一支部队学习6个战法
+      cost: {}
+      reward: {铜币: 10000}
+    - name: 内城开垦1块土地至6级
+      cost: {}
+      reward: {木材: 10000, 铁矿: 10000, 石料: 10000, 粮食: 20000}
+    total_cost: {木材: 312000, 铁矿: 312000, 石料: 395000}
+    total_reward: {木材: 163000, 铁矿: 163000, 石料: 206000, 粮食: 50000, 铜币: 30000}
+    guide_note: 过六本可建造兵营
+
+- id: wending-s13-chapter-10
+  domain: chapter
+  entry_kind: chapter_profile
+  topic: 问鼎赛季第十章
+  aliases:
+  - 第十章
+  - 第10章
+  - 问鼎赛季第10章
+  - 问鼎第十章
+  - 问鼎第10章
+  - 第十章任务
+  - 第10章任务
+  - 第十章奖励
+  - 第10章奖励
+  - 第十章忠肝义胆
+  - 忠肝义胆
+  facts:
+  - 问鼎赛季 S13《兴汉讨逆》第十章「忠肝义胆」，蘸酱孙小妹原表列出10行。任务名括号中的序号为作者建议的升级顺序。
+  constraints:
+  - 玩家攻略，未列项不推定为零。各行消耗对应原表的推进阶段，不能当作任意起点的单级价格。
+  source_type: manual_rule
+  source_ref: BILIBILI:BV18JAUzyEvj#reply293793480832/chapter-10
+  updated_at: '2026-12-14'
+  confidence: 0.85
+  related_topics:
+  - 问鼎赛季章节任务与奖励
+  priority: 80
+  structured_data:
+    season: S13
+    chapter: 10
+    title: 忠肝义胆
+    chapter_reward: {黄金: 100, 铜币: 30000, 鸡腿: 4}
+    tasks:
+    - name: 繁荣度达到2w
+      cost: {}
+      reward: {铜币: 20000}
+      bonus: {城外领地上限: 3}
+    - name: （1）军营达到5级
+      cost: {木材: 105600, 铁矿: 105600, 石料: 132000}
+      reward: {木材: 30000, 铁矿: 30000, 石料: 40000}
+    - name: （2）石工所达到10级
+      cost: {木材: 91500, 铁矿: 91500}
+      reward: {木材: 60000, 铁矿: 60000}
+    - name: 任意部队兵力达到9K
+      cost: {}
+      reward: {粮食: 50000}
+      bonus: {兵力: 5000}
+    - name: （7）磨坊达到10级
+      cost: {木材: 54900, 铁矿: 54900, 石料: 73200}
+      reward: {木材: 36000, 铁矿: 36000, 石料: 48000}
+    - name: （4）木工所达到10级
+      cost: {铁矿: 91500, 石料: 91500}
+      reward: {铁矿: 60000, 石料: 60000}
+    - name: （3）治铁场达到10级
+      cost: {木材: 91500, 石料: 91500}
+      reward: {木材: 60000, 石料: 60000}
+    - name: （6）民居达到10级
+      cost: {木材: 46800, 铁矿: 46800, 石料: 62400}
+      reward: {木材: 36000, 铁矿: 36000, 石料: 48000}
+    - name: （5）提升征兵所至6级
+      cost: {木材: 135000, 铁矿: 135000, 石料: 180000}
+      reward: {木材: 64000, 铁矿: 64000, 石料: 90000}
+    - name: 内城开垦5块土地至6级
+      cost: {}
+      reward: {木材: 10000, 铁矿: 10000, 石料: 10000, 粮食: 20000}
+    total_cost: {木材: 525300, 铁矿: 525300, 石料: 630600}
+    total_reward: {木材: 296000, 铁矿: 296000, 石料: 356000, 粮食: 70000, 铜币: 20000}
+    guide_note: 过十章可领4个鸡腿，按照下方1-7顺序过最快
+
+- id: wending-s13-chapter-11
+  domain: chapter
+  entry_kind: chapter_profile
+  topic: 问鼎赛季第十一章
+  aliases:
+  - 第十一章
+  - 第11章
+  - 问鼎赛季第11章
+  - 问鼎第十一章
+  - 问鼎第11章
+  - 第十一章任务
+  - 第11章任务
+  - 第十一章奖励
+  - 第11章奖励
+  - 第十一章运筹帷幄
+  - 运筹帷幄
+  facts:
+  - 问鼎赛季 S13《兴汉讨逆》第十一章「运筹帷幄」，蘸酱孙小妹原表列出11行。
+  constraints:
+  - 玩家攻略，未列项不推定为零。各行消耗对应原表的推进阶段，不能当作任意起点的单级价格。
+  source_type: manual_rule
+  source_ref: BILIBILI:BV18JAUzyEvj#reply293793480832/chapter-11
+  updated_at: '2026-12-14'
+  confidence: 0.85
+  related_topics:
+  - 问鼎赛季章节任务与奖励
+  priority: 80
+  structured_data:
+    season: S13
+    chapter: 11
+    title: 运筹帷幄
+    chapter_reward: {黄金: 100, 铜币: 30000}
+    inner_land_level: 6
+    inner_land_count: 2
+    tasks:
+    - name: 军营7级
+      cost: {木材: 129600, 铁矿: 129600, 石料: 162000}
+      reward: {木材: 45000, 铁矿: 45000, 石料: 60000}
+    - name: 军营10级
+      cost: {木材: 308400, 铁矿: 308400, 石料: 386000}
+      reward: {木材: 60000, 铁矿: 60000, 石料: 80000}
+    - name: 勇武研究达到3级
+      cost: {木材: 50000, 铁矿: 50000, 石料: 50000}
+      reward: {木材: 30000, 铁矿: 30000, 石料: 30000}
+    - name: 多谋研究达到3级
+      cost: {木材: 50000, 铁矿: 50000, 石料: 50000}
+      reward: {木材: 30000, 铁矿: 30000, 石料: 30000}
+    - name: 铁壁研究达到3级
+      cost: {木材: 50000, 铁矿: 50000, 石料: 50000}
+      reward: {木材: 30000, 铁矿: 30000, 石料: 30000}
+    - name: 神速研究达到3级
+      cost: {木材: 50000, 铁矿: 50000, 石料: 50000}
+      reward: {木材: 30000, 铁矿: 30000, 石料: 30000}
+    - name: 仓库7级
+      cost: {木材: 105000, 铁矿: 105000, 石料: 140000}
+      reward: {木材: 36000, 铁矿: 36000, 石料: 48000}
+    - name: 繁荣2w5
+      cost: {}
+      reward: {铜币: 20000}
+      bonus: {城外领地上限: 3}
+    - name: 君王殿7级
+      cost: {木材: 270000, 铁矿: 270000, 石料: 360000}
+      reward: {木材: 80000, 铁矿: 80000, 石料: 120000}
+    - name: 建造铁匠铺
+      cost: {木材: 8000, 铁矿: 8000, 石料: 10000}
+      reward: {铜币: 1000}
+      bonus: {生铁: 5}
+    - name: 打造1件装备
+      cost: {}
+      reward: {}
+      bonus: {良品打造材料箱: 15}
+    total_cost: {木材: 1021000, 铁矿: 1021000, 石料: 1258000}
+    total_reward: {木材: 341000, 铁矿: 341000, 石料: 428000, 粮食: 0, 铜币: 21000}
+    guide_note: 过七本可开雁形阵
+
+- id: wending-s13-chapter-12
+  domain: chapter
+  entry_kind: chapter_profile
+  topic: 问鼎赛季第十二章
+  aliases:
+  - 第十二章
+  - 第12章
+  - 问鼎赛季第12章
+  - 问鼎第十二章
+  - 问鼎第12章
+  - 第十二章任务
+  - 第12章任务
+  - 第十二章奖励
+  - 第12章奖励
+  - 第十二章决胜千里
+  - 决胜千里
+  facts:
+  - 问鼎赛季 S13《兴汉讨逆》第十二章「决胜千里」，蘸酱孙小妹原表列出10行。
+  constraints:
+  - 玩家攻略，未列项不推定为零。各行消耗对应原表的推进阶段，不能当作任意起点的单级价格。
+  source_type: manual_rule
+  source_ref: BILIBILI:BV18JAUzyEvj#reply293793480832/chapter-12
+  updated_at: '2026-12-14'
+  confidence: 0.85
+  related_topics:
+  - 问鼎赛季章节任务与奖励
+  priority: 80
+  structured_data:
+    season: S13
+    chapter: 12
+    title: 决胜千里
+    chapter_reward: {黄金: 100, 铜币: 30000}
+    tasks:
+    - name: 石工所达到13级
+      cost: {木材: 144000, 铁矿: 144000}
+      reward: {木材: 60000, 铁矿: 60000}
+    - name: 治铁场达到13级
+      cost: {木材: 144000, 石料: 144000}
+      reward: {木材: 60000, 石料: 60000}
+    - name: 木工所达到13级
+      cost: {铁矿: 144000, 石料: 144000}
+      reward: {铁矿: 60000, 石料: 60000}
+    - name: 磨坊达到13级
+      cost: {木材: 86400, 铁矿: 86400, 石料: 115200}
+      reward: {木材: 36000, 铁矿: 36000, 石料: 48000}
+    - name: 繁荣度达到3w
+      cost: {}
+      reward: {铜币: 20000}
+      bonus: {城外领地上限: 4}
+    - name: 任意部队兵力达到1w1
+      cost: {}
+      reward: {粮食: 50000}
+      bonus: {兵力: 5000}
+    - name: 内城开垦5块土地至7级
+      cost: {}
+      reward: {木材: 10000, 铁矿: 10000, 石料: 10000, 粮食: 20000}
+    - name: 占领5块6级及以上城外土地
+      cost: {}
+      reward: {木材: 15000, 铁矿: 15000, 石料: 15000, 粮食: 30000}
+    - name: 在研究所中解锁雁形阵
+      cost: {木材: 30000, 铁矿: 30000, 石料: 30000}
+      reward: {木材: 6000, 铁矿: 6000, 石料: 6000}
+    - name: 在研究所中解锁方圆阵
+      cost: {木材: 30000, 铁矿: 30000, 石料: 30000}
+      reward: {木材: 6000, 铁矿: 6000, 石料: 6000}
+    total_cost: {木材: 434400, 铁矿: 434400, 石料: 463200}
+    total_reward: {木材: 193000, 铁矿: 193000, 石料: 205000, 粮食: 100000, 铜币: 20000}
+
+- id: wending-s13-chapter-13
+  domain: chapter
+  entry_kind: chapter_profile
+  topic: 问鼎赛季第十三章
+  aliases:
+  - 第十三章
+  - 第13章
+  - 问鼎赛季第13章
+  - 问鼎第十三章
+  - 问鼎第13章
+  - 第十三章任务
+  - 第13章任务
+  - 第十三章奖励
+  - 第13章奖励
+  - 第十三章横扫六合
+  - 横扫六合
+  - 锥形阵和鱼鳞阵前置
+  - 军营15级
+  facts:
+  - 问鼎赛季 S13《兴汉讨逆》第十三章「横扫六合」，蘸酱孙小妹原表列出14行。锥形阵与鱼鳞阵共用一行，消耗和奖励只计一次。
+  constraints:
+  - 玩家攻略，未列项不推定为零。各行消耗对应原表的推进阶段，不能当作任意起点的单级价格。
+  source_type: manual_rule
+  source_ref: BILIBILI:BV18JAUzyEvj#reply293793480832/chapter-13
+  updated_at: '2026-12-14'
+  confidence: 0.85
+  related_topics:
+  - 问鼎赛季章节任务与奖励
+  priority: 80
+  structured_data:
+    season: S13
+    chapter: 13
+    title: 横扫六合
+    chapter_reward: {黄金: 100, 铜币: 30000}
+    inner_land_level: 7
+    inner_land_count: 2
+    tasks:
+    - name: 繁荣度4w
+      cost: {}
+      reward: {铜币: 20000}
+      bonus: {城外领地上限: 5}
+    - name: 君王殿8级
+      cost: {木材: 450000, 铁矿: 450000, 石料: 600000}
+      reward: {木材: 54000, 铁矿: 54000, 石料: 72000}
+    - name: 建造马市
+      cost: {木材: 8000, 铁矿: 8000, 石料: 10000}
+      reward: {}
+      bonus: {相马令: 1}
+    - name: 相马一次
+      cost: {}
+      reward: {}
+      bonus: {相马令: 2}
+    - name: 建造第2个磨坊
+      cost: {木材: 300, 铁矿: 300, 石料: 400}
+      reward: {木材: 2000, 铁矿: 2000, 石料: 4000}
+    - name: 建造第2个石工所
+      cost: {木材: 500, 铁矿: 500}
+      reward: {木材: 4000, 铁矿: 4000}
+    - name: 内城开垦1块土地至8级
+      cost: {}
+      reward: {木材: 15000, 铁矿: 15000, 石料: 15000, 粮食: 30000}
+    - name: 任意部队兵力达到1w5
+      cost: {}
+      reward: {粮食: 50000}
+      bonus: {兵力: 5000}
+    - name: 军营达到15级
+      cost: {木材: 919000, 铁矿: 919000, 石料: 1150000}
+      reward: {木材: 30000, 铁矿: 30000, 石料: 40000}
+    - name: 征兵所8级
+      cost: {木材: 465000, 铁矿: 465000, 石料: 620000}
+      reward: {木材: 54000, 铁矿: 54000, 石料: 72000}
+    - name: 仓库8级
+      cost: {木材: 90000, 铁矿: 90000, 石料: 120000}
+      reward: {木材: 30000, 铁矿: 30000, 石料: 40000}
+    - name: 民居13级
+      cost: {木材: 65700, 铁矿: 65700, 石料: 87600}
+      reward: {木材: 36000, 铁矿: 36000, 石料: 48000}
+    - name: 解锁锥形阵、鱼鳞阵
+      cost: {木材: 200000, 铁矿: 200000, 石料: 200000}
+      reward: {木材: 12000, 铁矿: 12000, 石料: 12000}
+      note: 两阵合并计一行，前置为工程营、机略营、御盾、劲弓、轻骑、神枪各1级
+    - name: 建造校练场
+      cost: {木材: 16000, 铁矿: 16000, 石料: 20000}
+      reward: {木材: 12000, 铁矿: 12000, 石料: 16000}
+    total_cost: {木材: 2214500, 铁矿: 2214500, 石料: 2808000}
+    total_reward: {木材: 249000, 铁矿: 249000, 石料: 319000, 粮食: 80000, 铜币: 20000}
+
+- id: wending-s13-chapter-14
+  domain: chapter
+  entry_kind: chapter_profile
+  topic: 问鼎赛季第十四章
+  aliases:
+  - 第十四章
+  - 第14章
+  - 问鼎赛季第14章
+  - 问鼎第十四章
+  - 问鼎第14章
+  - 第十四章任务
+  - 第14章任务
+  - 第十四章奖励
+  - 第14章奖励
+  - 第十四章名扬四海
+  - 名扬四海
+  - 军营20级
+  - 军营15到20级
+  - 军营15级到20级
+  - 军营15级升到20级
+  - 军营15升20
+  - 兵营15到20级
+  - 军营升到20级
+  - 军营升至20级
+  - 军营升20级
+  - 兵营20级
+  - 第十四章军营
+  facts:
+  - 问鼎赛季 S13《兴汉讨逆》第十四章「名扬四海」，蘸酱孙小妹原表列出10行。原图内城开垦数量写作「5开」，待核。军营15→20级合计消耗5134000。
+  constraints:
+  - 玩家攻略，未列项不推定为零。各行消耗对应原表的推进阶段，不能当作任意起点的单级价格。
+  source_type: manual_rule
+  source_ref: BILIBILI:BV18JAUzyEvj#reply293793480832/chapter-14
+  updated_at: '2026-12-14'
+  confidence: 0.75
+  related_topics:
+  - 问鼎赛季章节任务与奖励
+  priority: 80
+  structured_data:
+    season: S13
+    chapter: 14
+    title: 名扬四海
+    chapter_reward: {黄金: 100, 铜币: 30000}
+    inner_land_level: 7
+    inner_land_count: 2
+    tasks:
+    - name: 繁荣度5w
+      cost: {}
+      reward: {铜币: 20000}
+      bonus: {城外领地上限: 5}
+    - name: 军营20级
+      cost: {木材: 1579000, 铁矿: 1579000, 石料: 1976000}
+      reward: {木材: 30000, 铁矿: 30000, 石料: 40000}
+    - name: 内城开垦5开土地至8级
+      cost: {}
+      reward: {木材: 15000, 铁矿: 15000, 石料: 15000, 粮食: 30000}
+      note: 「5开」为原图文字，疑为5块，数量待核
+    - name: 占领1块8级及以上城外土地
+      cost: {}
+      reward: {木材: 15000, 铁矿: 15000, 石料: 15000, 粮食: 30000}
+    - name: 四种资源产量均达到3w
+      cost: {}
+      reward: {木材: 15000, 铁矿: 15000, 石料: 15000, 粮食: 30000}
+    - name: 3个武将达到35级
+      cost: {}
+      reward: {铜币: 20000}
+    - name: 君王殿9级
+      cost: {木材: 660000, 铁矿: 660000, 石料: 880000}
+      reward: {木材: 36000, 铁矿: 36000, 石料: 48000}
+    - name: 建造第2个木工所
+      cost: {铁矿: 500, 石料: 500}
+      reward: {铁矿: 5000, 石料: 5000}
+    - name: 建造第2个治铁场
+      cost: {木材: 500, 石料: 500}
+      reward: {木材: 5000, 石料: 5000}
+    - name: 在研究所中解锁资源地
+      cost: {木材: 80000, 铁矿: 80000, 石料: 80000}
+      reward: {木材: 6000, 铁矿: 6000, 石料: 6000}
+    total_cost: {木材: 2319500, 铁矿: 2319500, 石料: 2937000}
+    total_reward: {木材: 122000, 铁矿: 122000, 石料: 149000, 粮食: 90000, 铜币: 40000}
+
+- id: wending-s13-chapter-15
+  domain: chapter
+  entry_kind: chapter_profile
+  topic: 问鼎赛季第十五章
+  aliases:
+  - 第十五章
+  - 第15章
+  - 问鼎赛季第15章
+  - 问鼎第十五章
+  - 问鼎第15章
+  - 第十五章任务
+  - 第15章任务
+  - 第十五章奖励
+  - 第15章奖励
+  - 第十五章远交近攻
+  - 远交近攻
+  - 第十五章资源建筑
+  - 第15章资源建筑
+  facts:
+  - 问鼎赛季 S13《兴汉讨逆》第十五章「远交近攻」，蘸酱孙小妹原表列出8行。原表不含精训营任务，后续版本请按当前任务面板核对。
+  constraints:
+  - 玩家攻略，未列项不推定为零。各行消耗对应原表的推进阶段，不能当作任意起点的单级价格。
+  source_type: manual_rule
+  source_ref: BILIBILI:BV18JAUzyEvj#reply293793480832/chapter-15
+  updated_at: '2026-12-14'
+  confidence: 0.75
+  related_topics:
+  - 问鼎赛季章节任务与奖励
+  priority: 80
+  structured_data:
+    season: S13
+    chapter: 15
+    title: 远交近攻
+    chapter_reward: {黄金: 100, 铜币: 30000}
+    inner_land_level: 8
+    inner_land_count: 2
+    tasks:
+    - name: 繁荣度6w
+      cost: {}
+      reward: {铜币: 20000}
+      bonus: {城外领地上限: 5}
+    - name: 任意部队兵力2w
+      cost: {}
+      reward: {粮食: 60000}
+      bonus: {兵力: 5000}
+    - name: 3个武将达到40级
+      cost: {}
+      reward: {铜币: 20000}
+    - name: 内城开垦1块土地至9级
+      cost: {}
+      reward: {铜币: 20000}
+    - name: 两个磨坊达到10级
+      cost: {木材: 100800, 铁矿: 100800, 石料: 134400}
+      reward: {木材: 30000, 铁矿: 30000, 石料: 40000}
+    - name: 两个石工所达到10级
+      cost: {木材: 168000, 铁矿: 168000}
+      reward: {木材: 50000, 铁矿: 50000}
+    - name: 两个木工所10级
+      cost: {铁矿: 168000, 石料: 168000}
+      reward: {铁矿: 50000, 石料: 50000}
+    - name: 两个治铁场10级
+      cost: {木材: 168000, 石料: 168000}
+      reward: {木材: 50000, 石料: 50000}
+    total_cost: {木材: 436800, 铁矿: 436800, 石料: 470400}
+    total_reward: {木材: 130000, 铁矿: 130000, 石料: 140000, 粮食: 60000, 铜币: 60000}
+
+- id: wending-s13-chapter-16
+  domain: chapter
+  entry_kind: chapter_profile
+  topic: 问鼎赛季第十六章
+  aliases:
+  - 第十六章
+  - 第16章
+  - 问鼎赛季第16章
+  - 问鼎第十六章
+  - 问鼎第16章
+  - 第十六章任务
+  - 第16章任务
+  - 第十六章奖励
+  - 第16章奖励
+  - 第十六章上兵伐谋
+  - 上兵伐谋
+  facts:
+  - 问鼎赛季 S13《兴汉讨逆》第十六章「上兵伐谋」，蘸酱孙小妹原表列出7行。
+  constraints:
+  - 玩家攻略，未列项不推定为零。各行消耗对应原表的推进阶段，不能当作任意起点的单级价格。
+  source_type: manual_rule
+  source_ref: BILIBILI:BV18JAUzyEvj#reply293793480832/chapter-16
+  updated_at: '2026-12-14'
+  confidence: 0.85
+  related_topics:
+  - 问鼎赛季章节任务与奖励
+  priority: 80
+  structured_data:
+    season: S13
+    chapter: 16
+    title: 上兵伐谋
+    chapter_reward: {黄金: 100, 铜币: 30000}
+    tasks:
+    - name: 繁荣度7w
+      cost: {}
+      reward: {铜币: 20000}
+      bonus: {城外领地上限: 5}
+    - name: 提升征兵所至9级
+      cost: {木材: 360000, 铁矿: 360000, 石料: 480000}
+      reward: {木材: 54000, 铁矿: 54000, 石料: 72000}
+    - name: 内城开垦3块9级地
+      cost: {}
+      reward: {铜币: 20000}
+    - name: 君王殿10级
+      cost: {木材: 900000, 铁矿: 900000, 石料: 1200000}
+      reward: {木材: 75000, 铁矿: 75000, 石料: 100000}
+    - name: 3个武将45级
+      cost: {}
+      reward: {铜币: 20000}
+    - name: 仓库9级
+      cost: {木材: 120000, 铁矿: 120000, 石料: 160000}
+      reward: {木材: 36000, 铁矿: 36000, 石料: 48000}
+    - name: 任意部队达到2w5兵
+      cost: {}
+      reward: {粮食: 60000}
+      bonus: {兵力: 5000}
+    total_cost: {木材: 1380000, 铁矿: 1380000, 石料: 1840000}
+    total_reward: {木材: 165000, 铁矿: 165000, 石料: 220000, 粮食: 60000, 铜币: 60000}
+
+- id: wending-s13-chapter-17
+  domain: chapter
+  entry_kind: chapter_profile
+  topic: 问鼎赛季第十七章
+  aliases:
+  - 第十七章
+  - 第17章
+  - 问鼎赛季第17章
+  - 问鼎第十七章
+  - 问鼎第17章
+  - 第十七章任务
+  - 第17章任务
+  - 第十七章奖励
+  - 第17章奖励
+  - 第十七章天下归心
+  - 天下归心
+  - 军营25级
+  - 军营20升25
+  facts:
+  - 问鼎赛季 S13《兴汉讨逆》第十七章「天下归心」，蘸酱孙小妹原表列出11行。
+  constraints:
+  - 玩家攻略，未列项不推定为零。各行消耗对应原表的推进阶段，不能当作任意起点的单级价格。
+  source_type: manual_rule
+  source_ref: BILIBILI:BV18JAUzyEvj#reply293793480832/chapter-17
+  updated_at: '2026-12-14'
+  confidence: 0.85
+  related_topics:
+  - 问鼎赛季章节任务与奖励
+  priority: 80
+  structured_data:
+    season: S13
+    chapter: 17
+    title: 天下归心
+    chapter_reward: {黄金: 100, 铜币: 30000}
+    tasks:
+    - name: 军营25级
+      cost: {木材: 2880000, 铁矿: 2880000, 石料: 3600000}
+      reward: {铜币: 20000}
+    - name: 提升征兵所至10级
+      cost: {木材: 480000, 铁矿: 480000, 石料: 640000}
+      reward: {木材: 36000, 铁矿: 36000, 石料: 48000}
+    - name: 提升仓库至10级
+      cost: {木材: 150000, 铁矿: 150000, 石料: 200000}
+      reward: {木材: 30000, 铁矿: 30000, 石料: 40000}
+    - name: 任意部队兵力2w8
+      cost: {}
+      reward: {粮食: 60000}
+      bonus: {兵力: 5000}
+    - name: 繁荣度8w
+      cost: {}
+      reward: {铜币: 20000}
+      bonus: {城外领地上限: 5}
+    - name: 内城开垦3块10级
+      cost: {}
+      reward: {铜币: 20000}
+    - name: 两个磨坊达到20级
+      cost: {木材: 789600, 铁矿: 789600, 石料: 1052800}
+      reward: {木材: 450000, 铁矿: 450000, 石料: 600000}
+    - name: 两个石工所达到20级
+      cost: {木材: 1315000, 铁矿: 1315000}
+      reward: {木材: 750000, 铁矿: 750000}
+    - name: 两个木工所20级
+      cost: {铁矿: 1315000, 石料: 1315000}
+      reward: {铁矿: 750000, 石料: 750000}
+    - name: 两个治铁场20级
+      cost: {木材: 1315000, 石料: 1315000}
+      reward: {木材: 750000, 石料: 750000}
+    - name: 3个武将48级
+      cost: {}
+      reward: {铜币: 20000}
+    total_cost: {木材: 6929600, 铁矿: 6929600, 石料: 8122800}
+    total_reward: {木材: 2016000, 铁矿: 2016000, 石料: 2188000, 粮食: 60000, 铜币: 80000}

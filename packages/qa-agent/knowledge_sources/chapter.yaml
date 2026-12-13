@@ -263,3 +263,33 @@
   - 幕僚
   priority: 65
   structured_data: null
+- id: wending-s13-chapter-index
+  domain: chapter
+  entry_kind: generic_rule
+  topic: 问鼎赛季章节任务与奖励
+  aliases:
+  - 问鼎赛季所有章节任务所需资源与奖励资源
+  - 问鼎赛季章节表
+  - 问鼎赛季主线任务
+  - 问鼎赛季章节任务
+  - 问鼎赛季章节奖励
+  - 问鼎章节资源表
+  - 问鼎章节奖励表
+  - 问鼎赛季内城开垦地解锁
+  - 问鼎赛季城外领地上限
+  facts:
+  - 蘸酱孙小妹的 S13《兴汉讨逆》长图收录问鼎赛季第1至17章，共146行。按「第14章」等章号查任务消耗、任务奖励和整章奖励。第18至20章未列。
+  - 整章奖励中，第4、5、6章各加2块内城3级地，第7章加2块4级地，第8、9章各加2块5级地，第11章加2块6级地，第13、14章各加2块7级地，第15章加2块8级地。
+  - 城外领地上限来自繁荣度任务。第6、8章各加2块，第9至11章各加3块，第12章加4块，第13至17章各加5块。
+  constraints:
+  - 仅为图中列出的增量，不能直接当作当前赛季领地总上限。
+  source_type: manual_rule
+  source_ref: BILIBILI:BV18JAUzyEvj#reply293793480832
+  updated_at: '2026-12-14'
+  confidence: 0.85
+  related_topics:
+  - 问鼎赛季第十章
+  - 问鼎赛季第十四章
+  - 问鼎赛季第十五章
+  priority: 82
+  structured_data: null

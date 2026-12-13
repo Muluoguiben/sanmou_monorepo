@@ -81,6 +81,9 @@ class Retriever:
         domain: Domain | None = None,
     ) -> list[RetrievedChunk]:
         results: list[RetrievedChunk] = []
+        chapters = self.index.mainline_matches(query, domain)
+        if chapters is not None:
+            return [RetrievedChunk(entry=entry, score=1.0, matched_query=query) for entry in chapters[:top_k]]
 
         for entry in self.index.resolve_term(query, domain=domain):
             results.append(RetrievedChunk(entry=entry, score=1.0, matched_query=query))
@@ -118,6 +121,9 @@ class Retriever:
             if not normalized_token:
                 continue
             for entry in self.entries:
+                # Numeric chapter/level qualifiers are lost during Chinese tokenization.
+                if entry.entry_kind == EntryKind.CHAPTER_PROFILE:
+                    continue
                 if domain and entry.domain != domain:
                     continue
                 score = 0

@@ -11,6 +11,11 @@ from qa_agent.quality_eval.scoring import digest, ratio, retrieval_score, score_
 from qa_agent.retrieval.retriever import Retriever
 
 
+_BASELINES = ('v1', 'v2', 'v3', 'v4', 'v5', 'v6')
+_MULTITURN_BASELINES = _BASELINES[2:]
+_SEASON_BASELINES = _BASELINES[3:]
+
+
 def _nonempty_text(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
@@ -26,13 +31,13 @@ def _validate_corpus(corpus: object, baseline: str) -> None:
     if baseline == 'v1' and 'assessment_cases' in corpus:
         raise ValueError('assessment suite requires v2')
     required = ('queries', 'scoring_cases')
-    if baseline in {'v2','v3','v4','v5'}:
+    if baseline in _BASELINES[1:]:
         required += ('assessment_cases',)
-    if baseline in {'v3','v4','v5'}:
+    if baseline in _MULTITURN_BASELINES:
         required += ('multiturn_cases',)
     elif 'multiturn_cases' in corpus:
         raise ValueError('multiturn suite requires v3')
-    if baseline in {'v4', 'v5'}:
+    if baseline in _SEASON_BASELINES:
         required += ('season_cases',)
     elif 'season_cases' in corpus:
         raise ValueError('season suite requires v4')
@@ -116,8 +121,16 @@ def _validate_execution_roots(package: Path) -> None:
             raise ValueError(f'QA package search path mismatch: {name}')
 
 
+def source_snapshots(package: Path) -> tuple[dict, dict]:
+    """Use the same full input sets for preparing and checking a baseline."""
+    kb = snapshot(package, list((package / "knowledge_sources").rglob("*.yaml")))
+    production = snapshot(package, [p for p in (package / "src/qa_agent").rglob("*.py")
+                                    if "quality_eval" not in p.parts])
+    return kb, production
+
+
 def run(package: Path, *, baseline: str = 'v1') -> dict:
-    if baseline not in {'v1', 'v2', 'v3', 'v4', 'v5'}:
+    if baseline not in _BASELINES:
         raise ValueError('unsupported baseline version')
     if package.resolve() != Path(__file__).resolve().parents[3]:
         raise ValueError('loaded evaluator/package source mismatch')
@@ -127,9 +140,7 @@ def run(package: Path, *, baseline: str = 'v1') -> dict:
     if not isinstance(frozen, dict) or not isinstance(frozen.get('baseline_commit'), str) or not re.fullmatch(r'[0-9a-f]{40}', frozen['baseline_commit']):
         raise ValueError('invalid source commit binding')
     _validate_corpus(corpus, baseline)
-    kb = snapshot(package, list((package / "knowledge_sources").rglob("*.yaml")))
-    production = snapshot(package, [p for p in (package / "src/qa_agent").rglob("*.py")
-                                    if "quality_eval" not in p.parts])
+    kb, production = source_snapshots(package)
     if kb != frozen["kb"] or production != frozen["production"]:
         raise ValueError("frozen KB/production source drift; create a reviewed new baseline version")
     if digest((fixtures / "cases.json").read_text(encoding="utf-8-sig")) != frozen["cases_sha256"]:
@@ -138,10 +149,10 @@ def run(package: Path, *, baseline: str = 'v1') -> dict:
     # only this runner is insufficient when it is loaded via importlib.
     from qa_agent.quality_eval.assessment_cases import evaluate_cases
     from qa_agent.quality_eval.referent_cases import evaluate_referent_cases
-    if baseline in {'v4', 'v5'}:
+    if baseline in _SEASON_BASELINES:
         from qa_agent.quality_eval.season_cases import evaluate_season_cases, validate_cases
     _validate_execution_roots(package)
-    if baseline in {'v4', 'v5'}:
+    if baseline in _SEASON_BASELINES:
         validate_cases(corpus['season_cases'])
     retriever = Retriever.from_knowledge_dir(package / "knowledge_sources")
     entries = {e.id: e for e in retriever.entries}
@@ -159,7 +170,7 @@ def run(package: Path, *, baseline: str = 'v1') -> dict:
              for c in corpus["scoring_cases"]]
     assessments = evaluate_cases(corpus.get('assessment_cases', []))
     referents = evaluate_referent_cases(corpus.get('multiturn_cases', []))
-    season = evaluate_season_cases(corpus['season_cases']) if baseline in {'v4', 'v5'} else None
+    season = evaluate_season_cases(corpus['season_cases']) if baseline in _SEASON_BASELINES else None
     _validate_execution_roots(package)
     return {"protocol": 'qa-development-eval/' + baseline, "split": "development",
             'baseline_commit': frozen['baseline_commit'], 'assessment_cases': assessments,
@@ -176,24 +187,24 @@ def run(package: Path, *, baseline: str = 'v1') -> dict:
             "mock_scoring_only": mocks,
             "refusal": {"status": "not_measured_provider", "denominator": 0},
             "multiturn": ({"status":"developer-authored-fake-client-controls", "denominator":len(referents),
-                           "passed":len(referents),"cases":referents} if baseline in {'v3','v4','v5'} else
+                           "passed":len(referents),"cases":referents} if baseline in _MULTITURN_BASELINES else
                           {"status": "raw_followup_retrieval_only_no_history_rewrite", "denominator": 2}),
             "provider": {"calls": 0, "quality": "not_measured"},
             "holdout": {"status": "not_established", "denominator": 0},
             "human_reviewed_labels": 0, "quality_threshold": None,
-            **({'season': season} if baseline in {'v4', 'v5'} else {})}
+            **({'season': season} if baseline in _SEASON_BASELINES else {})}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Offline frozen lexical development baseline; never loads model configuration")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument('--baseline', choices=('v1','v2','v3','v4','v5'), default='v1')
+    parser.add_argument('--baseline', choices=_BASELINES, default='v1')
     args = parser.parse_args()
     result = run(Path(__file__).resolve().parents[3], baseline=args.baseline)
     with args.output.open("x", encoding="utf-8") as stream:
         json.dump(result, stream, ensure_ascii=False, indent=2)
         stream.write("\n")
-    if args.baseline in {'v4', 'v5'} and not result['season']['gate_pass']:
+    if args.baseline in _SEASON_BASELINES and not result['season']['gate_pass']:
         raise SystemExit(1)
 
 

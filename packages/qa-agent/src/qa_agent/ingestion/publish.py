@@ -99,6 +99,8 @@ def publish_entries(
             if not bucket_name:
                 continue
             bucket_path = knowledge_root / bucket_name
+        elif entry.entry_kind == EntryKind.CHAPTER_PROFILE:
+            bucket_path = knowledge_root / "chapters" / "mainline.yaml"
         elif entry.domain.value == "hero":
             bucket_path = hero_dir / _resolve_hero_bucket(entry)
         elif entry.domain.value == "skill":

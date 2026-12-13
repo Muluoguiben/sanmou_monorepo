@@ -5,6 +5,8 @@ from enum import Enum
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from qa_agent.knowledge.chapters import ChapterProfile
+
 
 class Domain(str, Enum):
     BUILDING = "building"
@@ -31,6 +33,7 @@ class Coverage(str, Enum):
 
 class EntryKind(str, Enum):
     GENERIC_RULE = "generic_rule"
+    CHAPTER_PROFILE = "chapter_profile"
     HERO_PROFILE = "hero_profile"
     LINEUP_SOLUTION = "lineup_solution"
     SKILL_PROFILE = "skill_profile"
@@ -230,7 +233,7 @@ class KnowledgeEntry(BaseModel):
     confidence: float = Field(ge=0.0, le=1.0)
     related_topics: list[str] = Field(default_factory=list)
     priority: int = Field(default=0, ge=0, le=100)
-    structured_data: HeroStaticProfile | SkillStaticProfile | StatusProfile | LineupSolutionProfile | None = None
+    structured_data: ChapterProfile | HeroStaticProfile | SkillStaticProfile | StatusProfile | LineupSolutionProfile | None = None
 
     @field_validator("aliases", "facts", "constraints", "related_topics")
     @classmethod
@@ -254,6 +257,10 @@ class KnowledgeEntry(BaseModel):
 
     @model_validator(mode="after")
     def _validate_structured_payload(self) -> "KnowledgeEntry":
+        if self.entry_kind == EntryKind.CHAPTER_PROFILE or isinstance(self.structured_data, ChapterProfile):
+            if (self.entry_kind != EntryKind.CHAPTER_PROFILE or self.domain != Domain.CHAPTER
+                    or not isinstance(self.structured_data, ChapterProfile)):
+                raise ValueError("chapter_profile requires chapter domain and chapter structured_data")
         if self.entry_kind == EntryKind.HERO_PROFILE:
             if self.domain != Domain.HERO:
                 raise ValueError("hero_profile entries must use hero domain")
