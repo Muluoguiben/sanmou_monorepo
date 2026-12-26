@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sanmou Computer Use Safety"
+  short_description: "Check game observation and offline calibration safety."
+  default_prompt: "Use $sanmou-computer-use-safety to check observation and offline calibration boundaries."

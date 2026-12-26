@@ -17,7 +17,7 @@ Run these workflows in separate sessions or with a fresh context handoff. Do not
 
 | Workflow | Inputs | Outputs / Logs | Boundary rule |
 |---|---|---|---|
-| Knowledge ingestion | Source URL/BVID/Kdocs/raw YAML, optional cookie in env only | Workspace artifacts (`video-evidence.yaml`, `video-knowledge.yaml`, reviewed staging), published `knowledge_sources`, query smoke result | Publish only reviewed entries. Keep raw extraction uncertainty in staging; do not feed pending video batch output directly into Advisor decisions. |
+| Knowledge ingestion | Source URL/BVID/Kdocs/raw YAML, optional cookie in env only | Evidence, candidates and `video-staging-pending.yaml` | Review separately. Pending material stays out of the Advisor and the published KB. |
 | Model probing | Small fixed prompt/image set, provider/model/env config | Probe JSON/notes under a temp workspace or explicit eval artifact | Treat results as model diagnostics, not product behavior. Do not silently change runtime defaults from a probe. |
 | Advisor fixture/eval | Checked-in screenshot/runtime fixtures and expected outputs | Test/eval report, updated fixtures only when intentionally reviewed | Fixtures must be deterministic and offline where possible. Do not mix live account state into golden expectations. |
 | Automation execution | Live device/session, calibrated allowlist, dry-run trace, verifier plan | `loop.jsonl`, screenshots, trace metadata, verifier result, recovery notes | Execution is its own session. Never carry over bbox guesses or UI state from ingestion/probing/eval sessions. |
@@ -28,7 +28,7 @@ Run these workflows in separate sessions or with a fresh context handoff. Do not
 - Preferred evidence order: Bilibili conclusion/subtitles, subtitle body, ASR fallback, metadata-only fallback.
 - For subtitle-sparse gameplay, use frame enrichment only when the task needs it and runtime dependencies are available.
 - Every published item needs enough evidence to query later: topic, source, timestamp/row reference when available, and reviewed status.
-- Verification: run the relevant `qa-agent` tests, then query the generated knowledge with `qa_agent.app.query`.
+- Verify pending artifacts with the video pipeline tests. [Review](../../.agents/skills/sanmou-qa-knowledge-review/SKILL.md) is read-only. Query the destination after a separately authorized [publication](../../.agents/skills/sanmou-qa-knowledge-publish/SKILL.md).
 
 ## Advisor Fixture / Eval
 
@@ -41,7 +41,7 @@ Run these workflows in separate sessions or with a fresh context handoff. Do not
 
 ## Computer-use Safety
 
-All GUI/control work must satisfy these rules before dispatching input:
+Follow the [game safety checklist](../../.agents/skills/sanmou-computer-use-safety/SKILL.md). [Bridge v2](bridge-architecture.md) and these skills never send input, raise windows or fall back to another controller. The following checks apply to offline calibration and separate runtime designs only.
 
 - dry-run first: run observe/decide/trace without mouse/keyboard input before any live action.
 - allowlist: only registered commands, calibrated buttons/bboxes, and known low-risk flows may send click/drag/key input.
@@ -49,7 +49,7 @@ All GUI/control work must satisfy these rules before dispatching input:
 - kill switch: the runtime and any controller must have a local stop path; once triggered, no further input may be dispatched.
 - trace required: record screenshot path, screenshot dimensions, prepared image dimensions, window/display coordinate space, DPR/scale, normalized bbox, pixel bbox, click point, action reason, verifier result, and recovery decision.
 
-Unknown UI state means stop or recover with a known safe close/navigation action; it does not mean repeat clicks.
+Stop on unknown UI state and report the missing evidence. Leave live recovery to the operator.
 
 ## Model Probing
 
@@ -77,7 +77,7 @@ Unknown UI state means stop or recover with a known safe close/navigation action
 
 ## Publish / Rollback
 
-- Publish knowledge only from reviewed staging into `knowledge_sources`; keep the staging file and query smoke result as rollback evidence.
+- Only publish explicitly authorized, human-reviewed entries with the publication skill. Keep the staging file and query result as rollback evidence.
 - Roll back by reverting the specific knowledge entries or commit that introduced them. Do not patch around bad knowledge with conflicting duplicate topics.
 - For code/config releases, rollback means reverting the smallest relevant commit or config change after recording the failing test, fixture, or trace.
 - Never roll back another session's unrelated work while recovering your own publish.

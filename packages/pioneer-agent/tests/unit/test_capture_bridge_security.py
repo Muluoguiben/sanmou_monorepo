@@ -309,7 +309,7 @@ assert not any(hasattr(adapter.bridge, n) for n in ('click', 'move', 'drag', 'ke
 
 class RetiredControllerTests(unittest.TestCase):
     def test_repository_scripts_contain_no_install_or_input_implementation(self):
-        base = ROOT / ".agent/skills/sanmou-client-control"
+        base = ROOT / ".agents/skills/sanmou-client-control"
         for name in ("sanmou_client_control.ps1", "install_sanmou_controller_task.bat"):
             source = (base / "scripts" / name).read_text(encoding="utf-8")
             self.assertIn("SANMOU_LEGACY_CONTROLLER_DISABLED", source)
@@ -320,7 +320,7 @@ class RetiredControllerTests(unittest.TestCase):
 
     @unittest.skipUnless(os.name == "nt", "Windows tombstone execution requires PowerShell/cmd")
     def test_retired_entry_points_exit_without_writing_requested_paths(self):
-        script = ROOT / ".agent/skills/sanmou-client-control/scripts/sanmou_client_control.ps1"
+        script = ROOT / ".agents/skills/sanmou-client-control/scripts/sanmou_client_control.ps1"
         with TemporaryDirectory() as tmp:
             sentinel = Path(tmp) / "status.json"
             for action in ("install-controller-task", "register-task", "controller", "send", "start-controller", "start-game-via-task", "capture-window", "click-relative"):

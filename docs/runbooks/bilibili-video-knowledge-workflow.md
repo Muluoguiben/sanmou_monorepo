@@ -1,162 +1,50 @@
-# Bilibili Video Knowledge Workflow
+# 从 B 站攻略整理三谋待审知识
 
-## Purpose
+[提取 Skill](../../.agents/skills/bilibili-video-knowledge-workflow/SKILL.md)提供单视频采集命令和验收条件。只处理用户指定的视频。若只要摘要，可直接利用已有证据，无需启动采集或知识发布。游戏操作示范、动作标注和训练集划分走各自流程。
 
-This workflow turns a Bilibili video into reusable Sanmou knowledge with evidence.
+## 选择输入
 
-Primary outcome:
-
-`video url -> evidence bundle -> normalized subtitle segments -> extracted knowledge -> published knowledge sources -> queryable result`
-
-## Who Should Use It
-
-Use this workflow when an agent needs to:
-
-- summarize a Bilibili strategy video
-- extract lineup knowledge from a Bilibili video
-- ground an answer in video evidence instead of free-form recall
-- publish reusable game knowledge into `qa-agent`
-
-## Inputs
-
-- Bilibili video URL or BVID
-- Optional `BILIBILI_COOKIE` environment variable
-
-`BILIBILI_COOKIE` improves the workflow in three ways:
-
-- unlocks subtitle catalog visibility
-- unlocks the `view/conclusion/get` path more reliably
-- unlocks future audio/ASR fallback work
-
-## Preferred Evidence Order
-
-The workflow should prefer stronger evidence in this order:
-
-1. Bilibili `view/conclusion/get` summary + subtitle blocks
-2. Bilibili `x/player/v2` subtitle catalog and subtitle body
-3. Local ASR fallback from Bilibili audio stream when runtime is available
-4. Metadata-only fallback
-
-Rule:
-
-- If a higher-priority source returns obviously wrong-track content, reject it and continue down the list.
-
-## Output Contract
-
-The workflow writes these artifacts into a workspace directory:
-
-- `bilibili-bundle.yaml`
-- `video-evidence.yaml`
-- `video-knowledge.yaml`
-- `video-staging-reviewed.yaml`
-- `knowledge_sources/...`
-
-The workflow should also produce a JSON summary with:
-
-- `video_id`
-- candidate counts by type
-- generated artifact paths
-- bucket stats
-- query results
-
-## One-Shot Command
+- 有本地证据包时，优先使用下方离线命令。将 `BUNDLE` 设为证据包绝对路径，`WORKSPACE` 设为独立空目录的绝对路径。使用已安装项目依赖的 Python，从仓库根目录运行。
+- 需要联网时，按提取 Skill 使用 URL 或 BVID。采集脚本会读取 `packages/qa-agent/.env`。按需在环境中提供 `BILIBILI_COOKIE`，不要将凭据写入命令、材料、聊天或日志。
+- 采集器从 URL 提取 BVID，用视频元数据返回的 CID 取证。不能靠 URL 的 `?p=` 保证选择特定分 P。目标与实际分 P 不符或无法核实时，停止归因，改用已核实的该分 P 证据包。
 
 ```bash
-scripts/bilibili_video_knowledge_workflow.sh \
-  'https://www.bilibili.com/video/BV1Z5myBqEGV/' \
-  /tmp/bili-video-workflow \
-  heuristic
+: "${BUNDLE:?}" "${WORKSPACE:?}"
+PYTHONPATH=packages/qa-agent/src:packages/sanmou-common/src python3 -m qa_agent.app.run_video_pipeline \
+  --input "$BUNDLE" --workspace "$WORKSPACE" --extractor heuristic
 ```
 
-### Plan 2 — Multimodal (Subtitle + Frame Vision)
+## 核实来源
 
-For gameplay / subtitle-sparse videos (empty subtitle body, UP-only draft subtitles, or videos released before Bilibili's AI subtitle catalog is ready), enable frame sampling + vision enrichment:
+先核对 `view/conclusion/get` 的字幕块，再检查字幕目录和正文。缺字幕时采集脚本可尝试本地 ASR，依赖 `faster-whisper` 等运行条件。拒绝错轨字幕。仅有标题或简介时，明确标注证据不足。AI 摘要、同音纠错和视觉识别均需回看对应片段核实。
+
+## 可选的画面补充
+
+字幕稀少且用户允许抽帧及外部模型处理时，才启用下列选项。准备 `ffmpeg` 或 `imageio-ffmpeg`，按实际需要在环境中配置登录态和模型凭据。画面和文本可能传给模型并产生费用。
 
 ```bash
-BILIBILI_COOKIE='<cookie>' \
-WITH_FRAMES=1 ENRICH_FRAMES=1 FRAME_INTERVAL=30 FRAMES_PER_SEGMENT=3 \
-  scripts/bilibili_video_knowledge_workflow.sh \
-  'https://www.bilibili.com/video/BV1KGdbBPEfx/' \
-  /tmp/bili-video-plan2 \
-  openai
+: "${VIDEO_REF:?}" "${WORKSPACE:?}"
+WITH_FRAMES=1 ENRICH_FRAMES=1 FRAME_INTERVAL=30 FRAME_MAX_COUNT=10 FRAMES_PER_SEGMENT=3 \
+  scripts/bilibili_video_knowledge_workflow.sh "$VIDEO_REF" "$WORKSPACE" openai
 ```
 
-What this adds on top of the subtitle path:
-
-- `--with-frames` downloads the Bilibili DASH video stream (cookie required, lowest-quality track for cost) and samples one frame every `FRAME_INTERVAL` seconds via ffmpeg, attaching them to their matching `VideoEvidenceSegment` by timestamp range.
-- `--enrich-frames` runs `ImageExtractor` (gpt-5.4 vision + KB hero/skill whitelist) over `FRAMES_PER_SEGMENT` frames per segment, and folds recognized hero/skill names into each segment's `ocr_lines` (as `vision:hero:名` / `vision:skill:名`) and `visual_summary` (as `[视觉补充] ...`).
-- The text-mode LLM lineup extractor sees these injected signals via the existing prompt — no schema change required. A subtitle-empty gameplay video can therefore still produce auto-publishable lineup/hero candidates.
-
-Runtime requirements beyond the default path:
-
-- `imageio-ffmpeg` Python package (or a system `ffmpeg` on `$PATH`). Install with `pip install --user --break-system-packages imageio-ffmpeg` on PEP 668 systems.
-- `BILIBILI_COOKIE` in the environment — the DASH playurl API is cookie-gated.
-- `OPENAI_API_KEY` (sub2api) — `ImageExtractor` uses `gpt-5.4` vision.
-
-Env flags accepted by the script:
-
-| Flag | Default | Meaning |
+| 变量 | 脚本默认值 | 作用 |
 |---|---|---|
-| `WITH_FRAMES` | `0` | Sample video frames during bundle fetch. |
-| `FRAME_INTERVAL` | `30` | Seconds between sampled frames. |
-| `FRAME_MAX_COUNT` | `10` | Cap total frames per video. |
-| `ENRICH_FRAMES` | `0` | Run `ImageExtractor` on sampled frames before LLM extraction. |
-| `FRAMES_PER_SEGMENT` | `3` | Max frames sent to vision per segment. |
+| `WITH_FRAMES` | 0 | 采集时抽取视频帧 |
+| `FRAME_INTERVAL` | 30 | 两帧间隔的秒数 |
+| `FRAME_MAX_COUNT` | 10 | 每个视频最多采集的帧数 |
+| `ENRICH_FRAMES` | 0 | 用视觉模型补充已有片段 |
+| `FRAMES_PER_SEGMENT` | 3 | 每个片段最多提交的帧数 |
 
-Fail-open behavior: if the DASH download fails, a single segment vision call errors, or ffmpeg is unavailable, the workflow continues on the subtitle-only path rather than aborting.
+检查 `vision_stats` 和实际帧引用。下载、解码或识别失败时，只报告已取得的证据。
 
-## Agent Procedure
+## 交付和回归
 
-1. Fetch Bilibili metadata into a raw bundle.
-2. Prefer `view/conclusion/get` subtitle blocks when available.
-3. Normalize subtitle text into timestamped segments.
-4. Extract:
-   - `lineup_solution`
-   - `hero_profile`
-   - `skill_profile`
-   - `combat` rule candidates
-5. Publish reviewed entries into temporary `knowledge_sources`.
-6. Query the generated knowledge to confirm it is actually reusable.
-7. When answering a user, cite timestamps and distinguish:
-   - what the video explicitly says
-   - what is inferred
-   - what is still missing
+按[提取验收条件](../../.agents/skills/bilibili-video-knowledge-workflow/SKILL.md)核对待审产物和摘要。报告 BVID、分 P、赛季、阵容、战法、机制、适用条件和时间戳，标明缺证字段。战斗规则候选保留在提取文件中，不混入阵容、武将和战法的暂存列表。需要逐条核对时进入[只读审核](../../.agents/skills/sanmou-qa-knowledge-review/SKILL.md)。本流程到待审为止。
 
-## Known Limits
-
-- Bilibili subtitle URLs can be unstable.
-- OCR is not yet in the stable path.
-- Local ASR fallback code exists, but depends on `faster-whisper` runtime availability.
-- Some videos still require human correction for ambiguous team names.
-- Plan 2 (frame vision): needs cookie + ffmpeg + per-video token cost (~$0.20 at `FRAMES_PER_SEGMENT=3`). Subtitle-rich videos gain little from enabling it.
-
-## Verification
-
-Minimum verification for workflow changes:
+修改流程后，用仓库样本离线复验。测试覆盖机器提取停在待审、默认发布器跳过未审条目，以及战斗候选保留在提取文件中。
 
 ```bash
-PYTHONPATH=packages/qa-agent/src python3 -m unittest discover -s packages/qa-agent/tests -p 'test_*.py' -v
+PYTHONPATH=packages/qa-agent/src:packages/sanmou-common/src python3 -m unittest discover \
+  -s packages/qa-agent/tests -p 'test_run_video_pipeline_cli.py' -v
 ```
-
-Preferred smoke check on a real video:
-
-```bash
-BILIBILI_COOKIE='<cookie>' \
-scripts/bilibili_video_knowledge_workflow.sh \
-  'https://www.bilibili.com/video/BV1Z5myBqEGV/' \
-  /tmp/bili-video-real \
-  heuristic
-```
-
-Then verify:
-
-```bash
-PYTHONPATH=packages/qa-agent/src python3 -m qa_agent.app.query \
-  lookup_topic 'S1孙权开荒队' \
-  --domain solution \
-  --sources-dir /tmp/bili-video-real/knowledge_sources
-```
-
-## 可读知识卡输出
-
-输出来源 BVID／URL、赛季／版本、阵容、核心技能、顺序／机制、转型条件、时间戳证据与产物状态。区分视频明确内容、推断和未覆盖字段，缺失不补造。query smoke 显式选择本次 workspace 候选库，候选可查询不等于正式发布。

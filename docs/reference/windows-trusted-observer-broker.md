@@ -571,7 +571,7 @@ pipe disconnect、client PID exit、lease expiry、target exit、session lock �
 ## 13. Contract 与现有仓库的边界
 
 - `packages/pioneer-agent/src/pioneer_agent/adapters/win_record_replay.py` 保持普通权限、无提升；不能被 broker import 或执行。
-- `.agent/skills/sanmou-client-control/scripts/install_sanmou_controller_task.bat` 是 legacy control installer，不是 broker 基础，不得在此设计中运行或复用。
+- `.agents/skills/sanmou-client-control/scripts/install_sanmou_controller_task.bat` 是 legacy control installer，不是 broker 基础，不得在此设计中运行或复用。
 - `win_bridge_server.py` 的 TCP/control protocol 不得被 broker链接、import、代理或兼容。
 - normal client 产生的 session 可继续由现有 strict loader/annotation/corpus 工具消费，但 manifest 必须新增独立 schema version，明确 `observer_broker_exercised=true` 与 `execution_authority=none`；旧 schema 不自动晋级。
 - broker observation 不能满足 action-correlated runtime trace、operator confirmation、post-action verifier、terminal source、privacy approval 或 independent eval。

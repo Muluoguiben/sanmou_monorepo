@@ -1,7 +1,7 @@
 interface:
   display_name: "Sanmou Record & Replay"
   short_description: "Record Windows Sanmou workflows into safe trace and skill drafts"
-  default_prompt: "Use $sanmou-record-replay to record a focused Sanmou Windows workflow and compile a review-only trace and skill draft."
+  default_prompt: "用 $sanmou-record-replay 检查我指定的玩家演示，报告完整性和隐私审核状态。"
 
 policy:
   allow_implicit_invocation: false

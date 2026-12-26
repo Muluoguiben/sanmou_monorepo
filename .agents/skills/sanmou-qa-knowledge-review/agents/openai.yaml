@@ -1,0 +1,7 @@
+interface:
+  display_name: "三谋知识审核"
+  short_description: "只读核对三谋知识候选的来源、赛季和字段，列出证据及疑点。"
+  default_prompt: "用 $sanmou-qa-knowledge-review 只读核对这批候选，列出有据条目和待确认字段。"
+
+policy:
+  allow_implicit_invocation: true

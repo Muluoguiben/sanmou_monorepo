@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sanmou Client Observation"
+  short_description: "Inspect the Windows game through capture-only bridge v2."
+  default_prompt: "Use $sanmou-client-control to check the capture-only Windows observation path."

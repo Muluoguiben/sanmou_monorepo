@@ -1,0 +1,7 @@
+interface:
+  display_name: "三谋 B 站攻略提取"
+  short_description: "从指定的三谋攻略视频中提取带时间戳的证据与待审知识候选。"
+  default_prompt: "用 $bilibili-video-knowledge-workflow 提取指定攻略的证据和待审候选，注明时间戳与缺失信息。"
+
+policy:
+  allow_implicit_invocation: false

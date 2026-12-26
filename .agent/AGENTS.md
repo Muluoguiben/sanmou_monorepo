@@ -131,10 +131,7 @@ PYTHONPATH=src:../sanmou-common/src python -m unittest discover -s tests
 
 ## Repo-local Skills
 
-- `.agent/skills/sanmou-advisor-golden-replay/SKILL.md`: Advisor fixture replay, golden expectation status, and browser smoke checks.
-- `.agent/skills/sanmou-qa-knowledge-review/SKILL.md`: staging review, evidence checks, publish, and query smoke.
-- `.agent/skills/sanmou-computer-use-safety/SKILL.md`: observe-only, dry-run, allowlist, trace, verifier, and kill-switch checks before GUI/client control.
-- `.agent/skills/sanmou-client-control/SKILL.md`: concrete Windows NSLG/Sanmou client launch/capture/control mechanics.
+Follow the [repository workflow index](../AGENTS.md#codex-workflows). The canonical skill directory is `.agents/skills/`. Game observation is capture-only. Recording, video extraction and knowledge publication require separate explicit requests.
 
 ## How To Continue
 

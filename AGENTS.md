@@ -73,9 +73,9 @@ cd packages/qa-agent && PYTHONPATH=src python3 -m qa_agent.app.query lookup_topi
 cd packages/qa-agent && PYTHONPATH=src python3 -m qa_agent.app.query resolve_term "补兵"
 cd packages/qa-agent && PYTHONPATH=src python3 -m qa_agent.app.query answer_rule_question "体力不足时怎么办？" --domain team
 
-# Ingestion: normalize raw batch and publish directly to knowledge_sources
-cd packages/qa-agent && PYTHONPATH=src python3 -m qa_agent.app.normalize_ingestion \
-  --input ingestion/raw/heroes/sgmdtx-golden-sample.yaml --publish
+# Preview a raw batch without writing to the knowledge base
+(cd packages/qa-agent && PYTHONPATH=src:../sanmou-common/src python3 -m qa_agent.app.normalize_ingestion \
+  --input ingestion/raw/heroes/sgmdtx-golden-sample.yaml)
 
 # MCP stdio server
 cd packages/qa-agent && PYTHONPATH=src python3 -m qa_agent.mcp_server.stdio_server
@@ -134,7 +134,7 @@ Priority rules (hard overrides before score ranking):
 - Profiles: heroes (by faction), skills (by trigger type), statuses (buffs/debuffs)
 - Solutions: lineups (by season)
 
-**Ingestion pipeline**: raw YAML → normalize (alias/enum mapping) → publish to bucket files. Dedup by `topic`; existing entries updated in-place preserving original `id`. Bilibili video workflow extracts lineup/hero/skill/combat knowledge from transcripts via a scripted closed loop (see Codex Workflows).
+**Knowledge workflow** — Preview raw hero/skill batches and review source evidence separately. Video extraction ends at pending staging. Only the explicitly requested publication workflow may write the approved set of reviewed entries.
 
 **Regression**: `scripts/chat_regression.py` has 30 single-turn questions + 5 multi-turn groups for live LLM smoke (pacing-aware, provider-agnostic); it is separate from unittest and its keyword/ID checks are not an independent RAG-quality gate. The 2026-10-05 review reran 40 focused offline tests only, not this live smoke.
 
@@ -184,9 +184,9 @@ Do not move game logic into Electron. TypeScript should stay limited to UI state
 
 - `$browser` is the default for local web verification: Vite, localhost, file previews, Desktop Advisor browser smoke, screenshot upload, history, evidence/degraded rendering.
 - `@chrome` is only for remote pages that need the user's real Chrome profile, cookies, extensions, or logged-in sessions, such as Bilibili, Kdocs, GitHub, or Slack. Do not use it for ordinary localhost checks.
-- `@computer` / GUI control is only for local desktop or NSLG/Sanmou client observation and calibrated low-risk workflows. It must obey `docs/runbooks/repo-local-runbook.md`, `.agent/skills/sanmou-client-control/SKILL.md`, safety guard, verifier, allowlist, trace, and kill switch rules.
+- For the NSLG game window, use the observation and safety workflows below. Bridge v2 only captures an already visible window. Do not switch to another input path, restore the window or launch the retired controller. Calibrate offline.
 - qa-agent MCP is the preferred structured knowledge surface for Codex: `lookup_topic`, `answer_rule_question`, `resolve_term`, `advisor_golden_replay_status`, and `advisor_fixture_eval`. It may query reviewed KB and committed Advisor replay baselines, not pending staging or unreviewed reverse-engineering outputs.
-- Repo/local skills should capture repeated workflows, especially `.agent/skills/sanmou-advisor-golden-replay`, `.agent/skills/sanmou-qa-knowledge-review`, `.agent/skills/sanmou-computer-use-safety`, and Sanmou client-control safety. Do not leave durable workflow logic only in chat history.
+- Keep project workflows under `.agents/skills/`. Use the [workflow index](#codex-workflows) to distinguish read-only checks from explicitly requested actions.
 - Automations are for low-noise recurring checks such as golden replay summaries, stale todo review, test/build summaries, and commit URL reminders. They must not auto-publish knowledge, auto-click the game, or restart uncapped reverse-engineering loops.
 
 ### Shared Memory
@@ -285,7 +285,7 @@ git branch -d feat/<branch-name>
 - **Desktop Advisor**: `apps/sanmou-advisor-desktop` Electron + React + Vite GUI with screenshot upload/preview, device/account metadata, AdvisorReport display, and chat panel; `npm run typecheck` and `npm run build` pass.
 - **Advisor API**: `pioneer_agent.app.advisor_api` FastAPI service with `/api/health`, `/api/advisor/analyze`, `/api/advisor/chat`, screenshot upload, mock mode, local `reports.jsonl` logging, and desktop CORS.
 - **Pioneer agent**: capture/control adapter split, platform-neutral device/session models, `AdvisorLoop`, sync → derive → select pipeline with 8 action types, OpenAI/Gemini vision provider support, fail-closed perception domains, bbox locator, UI layout registry, guarded UI primitives, runbook-driven autonomous loop, observation/verifier/window/semantic-ROI gates, one-shot operator confirmation, loop logger, default dry-run, and kill switch. Recorded 2026-09-08 integration: 857 tests, 855 pass and 2 Windows-only skips with separate native coverage; see `docs/test-reports/2026-09-08/integration.md`, not a fresh full-suite claim.
-- **QA agent**: 104 heroes + 123 skills + 62 mechanic rules KB; MCP server with 6 tools (`lookup_topic`, `answer_rule_question`, `resolve_term`, `advisor_golden_replay_status`, `advisor_fixture_eval`, `advisor_terminal_source_evidence_eval`); raw live traces have a pending-only staging CLI with pinned `dir_fd` / no-symlink / no-clobber writes and never auto-grant review; ingestion pipeline with `--publish`; conversational RAG via `qa_agent/chat/` with Gemini/MiniMax/OpenAI providers; `qa_agent/vision/` grounded image understanding; bilibili video knowledge workflow closed loop.
+- **QA agent**: 104 heroes + 123 skills + 62 mechanic rules KB; MCP server with 6 tools (`lookup_topic`, `answer_rule_question`, `resolve_term`, `advisor_golden_replay_status`, `advisor_fixture_eval`, `advisor_terminal_source_evidence_eval`); raw live traces have a pending-only staging CLI with pinned `dir_fd` / no-symlink / no-clobber writes and never auto-grant review; reviewed staging workflow; conversational RAG via `qa_agent/chat/` with Gemini/MiniMax/OpenAI providers; `qa_agent/vision/` grounded image understanding; Bilibili video evidence and pending candidates.
 
 ### Current Focus
 - **Harness implementation baseline**: TaskSpec/DecisionPolicy/RunState, TaskRunner, bounded context and run budgets, checkpoint ownership/reobserve, causal trace and task_eval are implemented for read-only tasks. H01–H10's 2026-10-05 gap table is historical planning; use current contracts and source-bound integration evidence for delivered scope. Game side effects and learning-policy extensions remain separate.
@@ -298,13 +298,18 @@ git branch -d feat/<branch-name>
 
 ## Codex Workflows
 
-- For Bilibili strategy-video extraction into reusable QA knowledge, use:
-  - `.agent/skills/bilibili-video-knowledge-workflow/SKILL.md`
-  - `scripts/bilibili_video_knowledge_workflow.sh`
-- For Advisor replay and browser smoke, use `.agent/skills/sanmou-advisor-golden-replay/SKILL.md`.
-- For QA staging review/publish, use `.agent/skills/sanmou-qa-knowledge-review/SKILL.md`.
-- For Sanmou GUI/client safety checks, use `.agent/skills/sanmou-computer-use-safety/SKILL.md` and `.agent/skills/sanmou-client-control/SKILL.md`.
-- For live screenshot work, follow the **Context-Efficient Screenshot Workflow** in `.agent/skills/sanmou-client-control/SKILL.md`: capture one fresh full frame to `%TEMP%`, inspect one resized preview, reuse its SHA-bound structured facts instead of loading the frame again, narrow later inspection to the relevant crop or `vision_probe` JSON, preserve evidence as on-disk traces, and delete raw captures unless they pass the explicit privacy-review fixture workflow.
+Use the matching repository skill. The four checks below can be selected automatically.
+
+- [Advisor replay](.agents/skills/sanmou-advisor-golden-replay/SKILL.md) compares fixtures and reports outstanding evidence separately from the UI smoke test.
+- [QA review](.agents/skills/sanmou-qa-knowledge-review/SKILL.md) checks source evidence and staging without writing or changing review status.
+- [Game safety](.agents/skills/sanmou-computer-use-safety/SKILL.md) applies before live observation and human demonstrations. All game input stays with the operator.
+- [Client observation](.agents/skills/sanmou-client-control/SKILL.md) covers capture-only bridge v2 and private screenshot handling.
+
+The following workflows require an explicit request. Never chain extraction, approval and publication automatically.
+
+- [`$bilibili-video-knowledge-workflow`](.agents/skills/bilibili-video-knowledge-workflow/SKILL.md) extracts pending candidates for one strategy video.
+- [`$sanmou-qa-knowledge-publish`](.agents/skills/sanmou-qa-knowledge-publish/SKILL.md) publishes only authorized, human-reviewed staging entries to the specified knowledge base. Paused sources stay paused.
+- [`$sanmou-record-replay`](.agents/skills/sanmou-record-replay/SKILL.md) records a human demonstration or inspects an existing session offline. Draft skills stay outside the installed catalog.
 
 ### Other Gaps
 - **Perception evidence coverage**: `resource_bar`, `city_buildings`, `chapter_panel`, `recruit_panel`, `team_panel`, `team_detail`, `popup`, `mode_hub`, `map_land`, and `battle_report` are implemented. Two privacy-approved partial/conflicting battle-report fixtures and one supplemental four-ROI level-5 occupation transition exist. Remaining gaps are `hero_list`, privacy-approved full-frame map positive/negative fixtures, an explicit visible occupation-outcome report, and provider-exercised accuracy evidence. ROI evidence must not be counted as a canonical full-frame fixture.

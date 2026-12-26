@@ -42,11 +42,11 @@ Sanmou Unity 窗口 ──WGC/DXGI──┘     │
 - 目标窗口不在前台、发生窗口替换、几何异常、队列溢出、捕获或落盘失败时 fail-closed；
 - 默认 WebP，长边 1280、质量 60，避免把原始全分辨率录屏带入模型上下文。
 
-现有高权限 SanmouController 与 WinBridge 不属于本切片。Controller 的可写脚本/命令面、WinBridge 的网络监听与未认证控制能力需要独立 hardening，不能为了录制而扩展或复用。
+高权限控制器已退役。[采集桥 v2](bridge-architecture.md) 仅做观察。独立录制器不依赖这两条路径，也不发送游戏输入。
 
 ## 使用
 
-先由玩家手动恢复并前置游戏窗口。录制器不会自动 restore、resize 或 foreground。
+用户明确要求现场录制时，在 Windows 的 WSL 环境执行 `record`。先确认可从 WSL 运行 `cmd.exe` 和 `python.exe` 并访问 `/mnt/c`。由玩家手动恢复并前置游戏窗口。录制器不会自动 restore、resize 或 foreground。
 
 ```bash
 cd packages/pioneer-agent
@@ -166,4 +166,4 @@ Vision secondary parser 返回 unknown 时不会写入可信空筛选或候选�
 - 人工演示标记 `recording_model_exercised=false`、`action_correlated_runtime_trace=false`、`closure_eligible=false`；
 - 任何派生 candidate 固定 `inferred_from_single_demo=true`、`review_status=pending_review`、`execution_authority=none`。
 
-详细工作流见 repo skill：`.agent/skills/sanmou-record-replay/SKILL.md`。
+详见[录制与离线回放 Skill](../../.agents/skills/sanmou-record-replay/SKILL.md)。

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sanmou Advisor Golden Replay"
+  short_description: "Compare Advisor fixtures and check the mock desktop UI."
+  default_prompt: "Use $sanmou-advisor-golden-replay to compare fixtures and report readiness blockers."

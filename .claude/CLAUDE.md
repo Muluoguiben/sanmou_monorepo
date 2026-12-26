@@ -59,9 +59,9 @@ cd packages/qa-agent && PYTHONPATH=src python3 -m qa_agent.app.query lookup_topi
 cd packages/qa-agent && PYTHONPATH=src python3 -m qa_agent.app.query resolve_term "补兵"
 cd packages/qa-agent && PYTHONPATH=src python3 -m qa_agent.app.query answer_rule_question "体力不足时怎么办？" --domain team
 
-# Ingestion: normalize raw batch and publish directly to knowledge_sources
-cd packages/qa-agent && PYTHONPATH=src python3 -m qa_agent.app.normalize_ingestion \
-  --input ingestion/raw/heroes/sgmdtx-golden-sample.yaml --publish
+# Preview a raw batch without writing to the knowledge base
+(cd packages/qa-agent && PYTHONPATH=src:../sanmou-common/src python3 -m qa_agent.app.normalize_ingestion \
+  --input ingestion/raw/heroes/sgmdtx-golden-sample.yaml)
 
 # MCP stdio server
 cd packages/qa-agent && PYTHONPATH=src python3 -m qa_agent.mcp_server.stdio_server
@@ -122,7 +122,7 @@ Priority rules (hard overrides before score ranking):
 - Profiles: heroes (by faction), skills (by trigger type), statuses (buffs/debuffs)
 - Solutions: lineups (by season)
 
-**Ingestion pipeline**: raw YAML → normalize (alias/enum mapping) → publish to bucket files. Dedup by `topic`; existing entries updated in-place preserving original `id`. Bilibili video workflow extracts lineup/hero/skill/combat knowledge from transcripts via a scripted closed loop (see Claude Workflows).
+**Knowledge workflow** — Preview raw hero/skill batches and review source evidence separately. Video extraction ends at pending staging. Only the explicitly requested publication workflow may write the approved set of reviewed entries.
 
 **Regression**: `scripts/chat_regression.py` runs 20 single-turn + 5 multi-turn fixtures against the live LLM (pacing-aware, provider-agnostic).
 
@@ -253,7 +253,7 @@ git branch -d feat/<branch-name>
 - **Desktop Advisor**: `apps/sanmou-advisor-desktop` Electron + React + Vite GUI with screenshot upload/preview, device/account metadata, AdvisorReport display, and chat panel; `npm run typecheck` and `npm run build` pass.
 - **Advisor API**: `pioneer_agent.app.advisor_api` FastAPI service with `/api/health`, `/api/advisor/analyze`, `/api/advisor/chat`, screenshot upload, mock mode, local `reports.jsonl` logging, and desktop CORS.
 - **Pioneer agent**: capture/control adapter split, platform-neutral device/session models, `AdvisorLoop`, fail-closed perception domains, guarded UI primitives, runbook-driven autonomous loop, observation/verifier/window identity gates, loop logger, default dry-run, and kill switch; 436 tests pass (6 advisor API skips when FastAPI deps are absent).
-- **QA agent**: 104 heroes + 123 skills + 61 mechanic rules KB; MCP server with 3 tools; ingestion pipeline with `--publish`; conversational RAG via `qa_agent/chat/` with Gemini/MiniMax/OpenAI providers; `qa_agent/vision/` grounded image understanding; bilibili video knowledge workflow closed loop.
+- **QA agent**: 104 heroes + 123 skills + 61 mechanic rules KB; MCP server with 3 tools; reviewed staging workflow; conversational RAG via `qa_agent/chat/` with Gemini/MiniMax/OpenAI providers; `qa_agent/vision/` grounded image understanding; Bilibili video evidence and pending candidates.
 
 ### Current Focus
 - **开荒分层自治 (automation chain)**: Goal G1 = 真实客户端无人值守 4 小时开荒例行，Claude Code/Codex 不在 tick 循环内。Runbook 阶段机 + AutonomousLoop 集成 + 状态落盘已落地（`pioneer_agent/runbook/`、`--runbook` 入口、`runbook_gate` 确认 CLI）；接下来 M1a 收菜校准 → M1b 打地闭环 → planner 事件接入。见 `docs/reference/opening-runbook-architecture.md`。
@@ -264,9 +264,9 @@ git branch -d feat/<branch-name>
 
 ## Claude Workflows
 
-- For Bilibili strategy-video extraction into reusable QA knowledge, use:
-  - `.claude/skills/bilibili-video-knowledge-workflow.md`
-  - `scripts/bilibili_video_knowledge_workflow.sh`
+Use the [shared workflow index](../AGENTS.md#codex-workflows). Read only the relevant instructions in `.agents/skills/`. For a live game window apply the safety and observation skills together. Never send game input.
+
+The manual commands `/bilibili-video-knowledge-workflow`, `/sanmou-qa-knowledge-publish` and `/sanmou-record-replay` each require an explicit request. A review or summary does not grant permission to publish or record.
 
 ### Other Gaps
 - **Perception domain coverage**: `resource_bar` + `city_buildings` landed; still missing `hero_list` / `team_panel` / `recruit_panel` / `battle_result` / `chapter_panel` / `map_land` extractors.

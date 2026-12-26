@@ -1,0 +1,7 @@
+interface:
+  display_name: "三谋知识发布"
+  short_description: "仅按明确授权发布已审核的三谋知识条目，并在目标库中复查结果。"
+  default_prompt: "用 $sanmou-qa-knowledge-publish 核对指定批次和目标库，只发布我已授权的审核条目并读回结果。"
+
+policy:
+  allow_implicit_invocation: false

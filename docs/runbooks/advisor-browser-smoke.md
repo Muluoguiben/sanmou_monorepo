@@ -1,6 +1,6 @@
 # Desktop Advisor Browser Smoke
 
-更新时间：2026-05-21
+工作流更新于 2026-12-27。
 
 本文定义用 `$browser` 验证 Desktop Advisor 的最小 smoke。它用于本地 UI/API 变更后的人工或 Codex 验证，不替代 Python unittest、desktop typecheck 或 golden replay。
 
@@ -15,22 +15,11 @@
 不用 `$browser`：
 
 - Bilibili、Kdocs、GitHub、Slack 等需要用户 cookies 的远程页面。改用 `@chrome`。
-- NSLG 游戏窗口。改用 `@computer` 或 `sanmou-client-control` skill。
+- 观察 NSLG 游戏窗口时，按[安全检查](../../.agents/skills/sanmou-computer-use-safety/SKILL.md)与[只读采集](../../.agents/skills/sanmou-client-control/SKILL.md)处理。
 
 ## 前置检查
 
-```bash
-git status --short --branch
-
-PYTHONPATH=packages/pioneer-agent/src:packages/sanmou-common/src \
-python3 -m pioneer_agent.app.advisor_api --host 127.0.0.1 --port 8765 --mock
-
-cd apps/sanmou-advisor-desktop
-npm install
-npm run dev
-```
-
-如果 8765 或 Vite 默认端口被占用，换一个端口并记录实际 URL。
+在仓库根目录检查工作树和项目依赖。按照 [Advisor 回放 Skill](../../.agents/skills/sanmou-advisor-golden-replay/SKILL.md#local-ui-smoke) 分别启动独立数据目录的 mock API 和 Vite，保持界面的 Mock 选项开启。确认实际页面地址和 API 端口，避免连接其他实例。
 
 ## Browser Smoke Checklist
 
